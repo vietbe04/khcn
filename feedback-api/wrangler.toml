@@ -1,7 +1,0 @@
-name = "khcn-feedback-proxy"
-main = "worker.js"
-compatibility_date = "2026-12-04"
-workers_dev = true
-
-[vars]
-ALLOWED_ORIGIN = "https://vietbe04.github.io"
