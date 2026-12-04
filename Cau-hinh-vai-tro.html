@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Cấu hình dữ liệu theo vai trò</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F3F0F0;font-family:"Roboto",sans-serif;color:#1F1A1A}
+a{color:#D91F2B}a:hover{color:#A8141E}
+*{box-sizing:border-box}
+.cfg-hero{background:#5C0A0E url(./assets/da5c7e12c2273b629fa8db957549689b.png) center/cover no-repeat}
+</style>
+</helmet>
+<div style="min-height:100vh;display:flex;flex-direction:column;font-family:'Roboto',sans-serif;background:#F3F0F0">
+  <section class="cfg-hero" style="color:#fff;padding:22px 32px 92px">
+    <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap">
+      <div style="display:flex;flex-direction:column;gap:6px"><a href="./Dashboard.html#dash" style="color:#fff;opacity:0.85;font-size:13px;text-decoration:none">← Về Dashboard điều hành</a><span style="font-size:14px;font-weight:600;opacity:0.85">Quản trị hệ thống · Phân quyền dữ liệu</span><h1 style="margin:0;font-size:34px;font-weight:600;letter-spacing:-0.4px;line-height:1.1">Cấu hình dữ liệu theo vai trò</h1><span style="font-size:14px;opacity:0.88">Phạm vi dữ liệu, khối thông tin Dashboard, cảnh báo và biểu mẫu áp dụng cho từng vai trò · hiệu lực từ 01/12/2026</span></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" onClick="{{ resetRole }}" style="background:rgba(255,255,255,0.14);color:#fff;border:1px solid rgba(255,255,255,0.35);border-radius:22px;padding:10px 18px;font-family:inherit;font-weight:600;font-size:14px;cursor:pointer;white-space:nowrap">Khôi phục mặc định</button><button type="button" onClick="{{ save }}" style="background:#fff;color:#C81B26;border:none;border-radius:22px;padding:10px 20px;font-family:inherit;font-weight:600;font-size:14px;cursor:pointer;white-space:nowrap">Lưu cấu hình</button></div>
+    </div>
+  </section>
+  <div style="padding:0 32px 32px;margin-top:-64px;display:grid;grid-template-columns:300px minmax(0,1fr);gap:18px;align-items:start">
+    <nav aria-label="Danh sách vai trò" style="background:#fff;border-radius:12px;border:1px solid #EDE7E7;padding:12px;display:flex;flex-direction:column;gap:2px;position:sticky;top:12px">
+      <label style="display:flex;flex-direction:column;gap:6px;padding:4px 6px 10px"><span style="font-size:12px;font-weight:600;color:#7A6F6F">Tìm vai trò</span><input value="{{ q }}" onChange="{{ onQ }}" placeholder="VD: Chuyên quản" style="height:38px;border:1px solid #E2DADA;border-radius:10px;padding:0 12px;font-family:inherit;font-size:13px;outline:none;width:100%"></label>
+      <sc-for list="{{ roles }}" as="r" hint-placeholder-count="14">
+        <sc-if value="{{ r.head }}"><div style="font-size:11px;font-weight:700;color:#C81B26;letter-spacing:.4px;text-transform:uppercase;padding:10px 8px 4px;border-top:1px solid {{ r.bt }}">{{ r.label }}</div></sc-if>
+        <sc-if value="{{ r.item }}"><button type="button" onClick="{{ r.pick }}" style="text-align:left;font-family:inherit;border:none;background:{{ r.bg }};color:{{ r.fg }};border-radius:10px;padding:9px 10px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:8px" style-hover="background:#FFF1F2"><span style="display:flex;flex-direction:column;gap:1px;min-width:0"><span style="font-size:13px;font-weight:{{ r.fw }}">{{ r.label }}</span><span style="font-size:11px;color:#8A7F7F">{{ r.sub }}</span></span><sc-if value="{{ r.dirty }}"><span style="width:8px;height:8px;border-radius:50%;background:#E3222F;flex-shrink:0" title="Có thay đổi chưa lưu"></span></sc-if></button></sc-if>
+      </sc-for>
+    </nav>
+    <div style="display:flex;flex-direction:column;gap:18px;min-width:0">
+      <div style="background:#fff;border-radius:12px;border:1px solid #EDE7E7;padding:18px 22px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+        <div style="display:flex;flex-direction:column;gap:4px"><span style="font-size:12px;color:#7A6F6F">{{ cur.group }}</span><h2 style="margin:0;font-size:20px;font-weight:600">{{ cur.name }}</h2><span style="font-size:13px;color:#5E5454">{{ cur.desc }}</span></div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap"><sc-for list="{{ sumChips }}" as="c"><span style="display:flex;flex-direction:column;background:#FAF7F7;border-radius:10px;padding:8px 14px;min-width:120px"><span style="font-size:11px;color:#7A6F6F">{{ c.l }}</span><b style="font-size:16px;font-weight:600">{{ c.v }}</b></span></sc-for></div>
+      </div>
+      <sc-if value="{{ saved }}"><div role="status" style="background:#E8F6EE;border:1px solid #CDEBD8;color:#0E7A43;border-radius:10px;padding:10px 14px;font-size:13px;font-weight:500">{{ savedTxt }}</div></sc-if>
+      <div role="tablist" aria-label="Nhóm cấu hình" style="background:#fff;border-radius:12px;border:1px solid #EDE7E7;display:flex;gap:2px;padding:0 12px;overflow-x:auto"><sc-for list="{{ tabs }}" as="t"><button type="button" role="tab" onClick="{{ t.go }}" style="border:none;background:transparent;font-family:inherit;padding:16px 12px 14px;font-size:14px;font-weight:{{ t.fw }};color:{{ t.fg }};border-bottom:2px solid {{ t.bd }};cursor:pointer;white-space:nowrap" style-hover="color:#C81B26">{{ t.label }}</button></sc-for></div>
+
+      <sc-if value="{{ t1 }}" hint-placeholder-val="{{ true }}"><div style="display:flex;flex-direction:column;gap:18px">
+        <div style="background:#fff;border-radius:12px;border:1px solid #EDE7E7;padding:22px;display:flex;flex-direction:column;gap:14px">
+          <div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap"><h3 style="margin:0;font-size:16px;font-weight:600">Phạm vi dữ liệu được xem</h3><span style="font-size:12px;color:#7A6F6F">Phạm vi mặc định cố định theo vai trò, không chọn lại</span></div>
+          <div role="radiogroup" aria-label="Phạm vi dữ liệu" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px"><sc-for list="{{ scopes }}" as="o"><button type="button" role="radio" onClick="{{ o.pick }}" style="text-align:left;font-family:inherit;color:#1F1A1A;background:{{ o.bg }};border:{{ o.bd }};border-radius:12px;padding:12px 14px;cursor:{{ o.cur }};opacity:{{ o.op }};display:flex;flex-direction:column;gap:4px"><span style="font-size:14px;font-weight:600">{{ o.l }}</span><span style="font-size:12px;color:#7A6F6F;line-height:1.4">{{ o.d }}</span></button></sc-for></div>
+        </div>
+        <div style="background:#fff;border-radius:12px;border:1px solid #EDE7E7;padding:22px;display:flex;flex-direction:column;gap:14px">
+          <h3 style="margin:0;font-size:16px;font-weight:600">Mức hiển thị dữ liệu nhạy cảm</h3>
+          <sc-for list="{{ levels }}" as="g"><div style="display:grid;grid-template-columns:minmax(200px,280px) minmax(0,1fr);gap:16px;align-items:center;border-top:1px solid #F3EDED;padding-top:12px"><div style="display:flex;flex-direction:column;gap:2px"><span style="font-size:14px;font-weight:500">{{ g.l }}</span><span style="font-size:12px;color:#7A6F6F">{{ g.d }}</span></div><div style="display:flex;gap:6px;flex-wrap:wrap"><sc-for list="{{ g.opts }}" as="o"><button type="button" onClick="{{ o.pick }}" style="font-family:inherit;border:1px solid {{ o.bd }};background:{{ o.bg }};color:{{ o.fg }};border-radius:16px;padding:6px 14px;font-size:13px;font-weight:600;cursor:pointer">{{ o.l }}</button></sc-for></div></div></sc-for>
+        </div>
+        <div style="background:#fff;border-radius:12px;border:1px solid #EDE7E7;padding:22px;display:flex;flex-direction:column;gap:14px">
+          <h3 style="margin:0;font-size:16px;font-weight:600">Bộ lọc mặc định khi mở Dashboard</h3>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px"><sc-for list="{{ defs }}" as="d"><div style="display:flex;flex-direction:column;gap:6px"><span style="font-size:12px;color:#7A6F6F">{{ d.l }}</span><span style="height:40px;border:1px solid #E2DADA;border-radius:10px;padding:0 12px;font-size:13px;display:flex;align-items:center;background:#FAF7F7">{{ d.v }}</span></div></sc-for></div>
+        </div>
+      </div></sc-if>
+
+      <sc-if value="{{ t2 }}"><div style="background:#fff;border-radius:12px;border:1px solid #EDE7E7;padding:22px;display:flex;flex-direction:column;gap:12px">
+        <div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap"><h3 style="margin:0;font-size:16px;font-weight:600">Khối thông tin trên Dashboard</h3><span style="font-size:12px;color:#7A6F6F">{{ blkOn }} khối được hiển thị</span></div>
+        <sc-for list="{{ blocks }}" as="b" hint-placeholder-count="9"><div style="display:grid;grid-template-columns:36px minmax(0,1fr) auto;gap:14px;align-items:center;border-top:1px solid #F3EDED;padding-top:12px"><span style="font-size:13px;font-weight:700;color:#C81B26">{{ b.no }}</span><div style="display:flex;flex-direction:column;gap:2px"><span style="font-size:14px;font-weight:500">{{ b.l }}</span><span style="font-size:12px;color:#7A6F6F">{{ b.d }}</span></div><button type="button" role="switch" onClick="{{ b.tog }}" aria-label="Hiển thị {{ b.l }}" style="width:44px;height:24px;border-radius:12px;border:none;background:{{ b.tb }};position:relative;cursor:pointer;padding:0"><span style="position:absolute;top:3px;left:{{ b.kx }};width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,0.2);transition:left .15s"></span></button></div></sc-for>
+      </div></sc-if>
+
+      <sc-if value="{{ t3 }}"><div style="background:#fff;border-radius:12px;border:1px solid #EDE7E7;padding:22px;display:flex;flex-direction:column;gap:12px">
+        <div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap"><h3 style="margin:0;font-size:16px;font-weight:600">Cảnh báo và ngưỡng</h3><span style="font-size:12px;color:#7A6F6F">{{ alOn }} / {{ alTot }} cảnh báo được nhận · ngưỡng áp dụng chung toàn hệ thống</span></div>
+        <div style="border:1px solid #F0E9E9;border-radius:12px;overflow-x:auto;font-size:13px"><div style="min-width:1080px">
+          <div style="display:grid;grid-template-columns:minmax(220px,1.3fr) minmax(220px,1.2fr) minmax(220px,1.2fr) 210px 88px;background:#FAF6F6;color:#5E5454;font-weight:600;align-items:center"><div style="padding:12px 10px">Cảnh báo</div><div style="padding:12px 10px"><span style="display:inline-flex;align-items:center;gap:6px"><span style="width:8px;height:8px;border-radius:50%;background:#F2B705"></span>Sắp chạm ngưỡng</span></div><div style="padding:12px 10px"><span style="display:inline-flex;align-items:center;gap:6px"><span style="width:8px;height:8px;border-radius:50%;background:#E3222F"></span>Vượt ngưỡng</span></div><div style="padding:12px 10px">Kênh nhận</div><div style="padding:12px 10px">Nhận</div></div>
+          <sc-for list="{{ alerts }}" as="a" hint-placeholder-count="8"><div style="display:grid;grid-template-columns:minmax(220px,1.3fr) minmax(220px,1.2fr) minmax(220px,1.2fr) 210px 88px;align-items:center;border-top:1px solid #F3EDED;opacity:{{ a.op }}"><div style="padding:12px 10px;display:flex;flex-direction:column;gap:2px"><span style="font-weight:600">{{ a.l }}</span><span style="font-size:12px;color:#7A6F6F">{{ a.src }}</span></div><div style="padding:12px 10px;color:#8A5A00;line-height:1.4">{{ a.y }}</div><div style="padding:12px 10px;color:#C81B26;line-height:1.4">{{ a.r }}</div><div style="padding:10px;display:flex;gap:4px;flex-wrap:wrap"><sc-for list="{{ a.ch }}" as="c"><button type="button" onClick="{{ c.tog }}" style="font-family:inherit;border:1px solid {{ c.bd }};background:{{ c.bg }};color:{{ c.fg }};border-radius:12px;padding:3px 10px;font-size:12px;font-weight:600;cursor:pointer">{{ c.l }}</button></sc-for></div><div style="padding:10px"><button type="button" role="switch" onClick="{{ a.tog }}" aria-label="Nhận cảnh báo {{ a.l }}" style="width:44px;height:24px;border-radius:12px;border:none;background:{{ a.tb }};position:relative;cursor:pointer;padding:0"><span style="position:absolute;top:3px;left:{{ a.kx }};width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,0.2)"></span></button></div></div></sc-for>
+        </div></div>
+        <span style="font-size:12px;color:#8A7F7F;line-height:1.5">Quy tắc WBS tính đến cấp Module / Subsystem: chậm bước nhỏ (1 module) là Sắp chậm, chậm 2/3 module là Có nguy cơ chậm, chậm 3/3 module là Chậm tiến độ (cảnh báo). Nhiệm vụ lấy mức cao nhất của các hạng mục.</span>
+      </div></sc-if>
+
+      <sc-if value="{{ t4 }}"><div style="background:#fff;border-radius:12px;border:1px solid #EDE7E7;padding:22px;display:flex;flex-direction:column;gap:12px">
+        <div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap"><h3 style="margin:0;font-size:16px;font-weight:600">Biểu mẫu và quyền thao tác</h3><span style="font-size:12px;color:#7A6F6F">Bấm ô để bật / tắt quyền</span></div>
+        <div style="border:1px solid #F0E9E9;border-radius:12px;overflow-x:auto;font-size:13px"><div style="min-width:900px">
+          <div style="display:grid;grid-template-columns:minmax(280px,2fr) repeat(5,96px);background:#FAF6F6;color:#5E5454;font-weight:600;align-items:center"><div style="padding:12px 10px">Biểu mẫu</div><sc-for list="{{ acts }}" as="x"><div style="padding:12px 10px;text-align:center">{{ x }}</div></sc-for></div>
+          <sc-for list="{{ forms }}" as="f" hint-placeholder-count="8"><div style="display:grid;grid-template-columns:minmax(280px,2fr) repeat(5,96px);align-items:center;border-top:1px solid #F3EDED"><div style="padding:12px 10px;display:flex;flex-direction:column;gap:2px"><span style="font-weight:500">{{ f.l }}</span><span style="font-size:12px;color:#7A6F6F">{{ f.code }}</span></div><sc-for list="{{ f.cells }}" as="c"><div style="padding:8px;display:flex;justify-content:center"><button type="button" role="checkbox" onClick="{{ c.tog }}" aria-label="{{ c.lbl }}" style="width:24px;height:24px;border-radius:6px;border:1.5px solid {{ c.bd }};background:{{ c.bg }};display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;color:#fff"><sc-if value="{{ c.on }}"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></sc-if></button></div></sc-for></div></sc-for>
+        </div></div>
+      </div></sc-if>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1000}}'>
+const RG=[['Nhóm 1 · Lãnh đạo, chỉ huy',[['tgd','Tổng giám đốc VHT','Lê Minh Tuấn'],['ptgd','Phó Tổng giám đốc VHT','Trần Quốc Hưng'],['tp','Trưởng phòng, Chỉ huy cơ quan','Đặng Thu Trang']]],
+ ['Nhóm 2 · Quản lý đơn vị',[['gdk','Giám đốc Khối','Phạm Anh Dũng'],['gdtt','Giám đốc Trung tâm','Nguyễn Hoàng Nam']]],
+ ['Nhóm 3 · Chủ nhiệm và nhóm đề tài',[['pm','Chủ nhiệm đề tài (PM)','Nguyễn Huy An'],['pa','Trợ lý đề tài (PA)','Lê Thu Hà'],['nnc','Người nghiên cứu (NNC)','Phạm Văn Bình']]],
+ ['Nhóm 4 · Chuyên quản, thẩm định',[['cqkh','Chuyên quản CL KHCN','Trần Thảo Vy'],['cqtc','Chuyên quản TCKT','Vũ Hải Nam'],['cqms','Chuyên quản Mua sắm','Đỗ Quang Huy']]],
+ ['Nhóm 5 · Hội đồng, phản biện',[['pr','Peer Review','Chuyên gia phản biện']]]];
+const KIND=k=>['tgd','ptgd','tp'].includes(k)?'lead':['gdk','gdtt'].includes(k)?'unit':['pm','pa','nnc'].includes(k)?'team':k==='pr'?'pr':'cq';
+const SCOPES=[['org','Toàn VHT','Tất cả Khối, Trung tâm và nhiệm vụ KHCN'],['khoi','Khối, Trung tâm được phân công','Nhiệm vụ thuộc Khối, Trung tâm người dùng quản lý (Phó Giám đốc, Chuyên quản)'],['tt','Trung tâm','Nhiệm vụ do Trung tâm chủ trì'],['own','Nhiệm vụ tham gia','Chỉ nhiệm vụ người dùng có tên trong danh sách nhân sự'],['assigned','Hồ sơ được giao','Chỉ hồ sơ đang ở bước người dùng xử lý']];
+const LEVELS=[['fin','Dữ liệu tài chính','Dự toán, giải ngân, chi phí phân bổ',['Đầy đủ','Chỉ tổng hợp','Ẩn']],['hr','Dữ liệu nhân sự','Họ tên, liên hệ, phân bổ công',['Đầy đủ','Chỉ số lượng','Ẩn']],['sec','Hồ sơ Mật','Văn bản, sản phẩm có độ Mật',['Được xem','Chỉ tiêu đề','Ẩn']]];
+const BLOCKS=[['Báo cáo điều hành tổng quan','Đăng ký mới, chậm, nhanh, sản phẩm KHCN, sản phẩm trọng yếu, hoàn thành'],['Số liệu tổng hợp','Nhiệm vụ theo trạng thái và theo tiến độ WBS'],['KPI quy trình so với mục tiêu','Tỷ lệ đúng tiến độ, xử lý đúng hạn, giải ngân, nghiệm thu'],['Việc chờ quyết định','Việc chờ từng cấp, lịch hạn xử lý'],['Nhiệm vụ trọng yếu, bị chậm','Chậm ở đâu, chậm bao lâu, WBS đến Module'],['Cảnh báo cần chú ý','Cảnh báo theo ngưỡng và tên nhiệm vụ'],['Nhân sự nghiên cứu','Tổng nhân sự, tỷ lệ gắn nhiệm vụ'],['Ngân sách chi nghiên cứu','Tỷ lệ duyệt, tỷ lệ chi'],['Sản phẩm KHCN','Theo dạng, sản phẩm trọng yếu']];
+const ALERTS=[['wbs','Chậm tiến độ (theo WBS)','WBS đến cấp Module / Subsystem','Có nguy cơ chậm: 2/3 module của một hạng mục chậm','Chậm: 3/3 module của một hạng mục chậm'],['sap','Sắp chậm (chậm bước nhỏ)','WBS đến cấp Module / Subsystem','1 module / subsystem chậm so với kế hoạch','—'],['soon','Việc sắp đến hạn','Việc của tôi, WBS','Đến hạn trong 7 ngày tới','Quá hạn xử lý'],['het','Sắp hết hạn nhiệm vụ','Thời gian thực hiện','≤ 90 ngày, tiến độ < 80%','≤ 30 ngày, chưa đủ hồ sơ nghiệm thu'],['gn','Giải ngân lệch tiến độ','Chi phí phân bổ, SAP','Lệch > ±15 điểm %','Lệch > ±25 điểm %'],['dt','Dự báo vượt dự toán','Chi phí phân bổ','Đã chi + cam kết ≥ 90% khoản mục','> 100% khoản mục hoặc tổng'],['ms','Mua sắm vượt khoản mục','Tiến độ mua sắm','Đã đăng ký ≥ 90% khoản mục','Đề xuất vượt còn lại khả dụng'],['sla','Chậm xử lý luồng nghiệp vụ','Quy trình hồ sơ','Quá 80% SLA bước','Quá SLA bước']];
+const CH=['Hệ thống','Email','VOffice'];
+const ACTS=['Xem','Tạo','Sửa','Duyệt','Xuất'];
+const FORMS=[['Thuyết minh nhiệm vụ','BM.02.03.TMI.DT_2024'],['Tổng hợp dự toán điều chỉnh kinh phí','Biểu tổng hợp · Phụ lục 1–6'],['Phụ lục 2 · Chi nguyên liệu, vật liệu','Theo sản phẩm A, B, dùng chung'],['Đề xuất mua sắm (ĐXMS)','Phân hệ Đầu tư mua sắm'],['Kế hoạch công việc (WBS)','Nhập WBS, giao việc'],['Báo cáo tiến độ định kỳ','RD03.06'],['Biên bản nghiệm thu','RD05.01'],['Hồ sơ quyết toán','RD06.01']];
+function defCfg(k){const t=KIND(k);
+  const scope=k==='ptgd'?'khoi':{lead:'org',unit:'khoi',team:'own',cq:'khoi',pr:'assigned'}[t]; if(k==='gdtt') return {...defCfg('gdk'),scope:'tt'};
+  const lv={fin:{lead:0,unit:0,team:0,cq:k==='cqtc'?0:1,pr:2}[t],hr:{lead:1,unit:0,team:0,cq:1,pr:2}[t],sec:{lead:0,unit:0,team:1,cq:1,pr:2}[t]};
+  const blocks=BLOCKS.map((b,i)=>t==='lead'?true:t==='unit'?true:t==='team'?[0,1,4,5].includes(i):t==='cq'?[0,3,4,5].includes(i):i===3);
+  const alerts={}; ALERTS.forEach(a=>{alerts[a[0]]={on:t==='pr'?a[0]==='soon'||a[0]==='sla':t==='lead'?!['sap','soon'].includes(a[0]):t==='cq'?['sla','soon','dt','ms','gn'].includes(a[0]):true,ch:{'Hệ thống':true,'Email':t!=='pr','VOffice':t==='lead'}};});
+  const P={lead:[1,0,0,1,1],unit:[1,0,0,1,1],team:[1,1,1,0,1],cq:[1,0,0,1,1],pr:[1,0,0,0,0]}[t];
+  const forms=FORMS.map((f,i)=>ACTS.map((a,j)=>{let v=!!P[j]; if(t==='team'&&k==='nnc'&&(j===3)) v=false; if(t==='team'&&i===3&&k==='nnc') v=j===0; if(t==='cq'&&k==='cqms'&&i===3) v=j!==1; if(t==='pr') v=j===0&&(i===0||i===6); return v;}));
+  return {scope,lv,blocks,alerts,forms};}
+class Component extends DCLogic {
+  state={rk:'pm',tab:'scope',q:'',cfg:{},sv:{},saved:null};
+  renderVals(){
+    const st=this.state, set=o=>this.setState(o), rk=st.rk, base={...defCfg(rk),...(st.sv[rk]||{})}, C={...base,...(st.cfg[rk]||{})};
+    const put=o=>set({cfg:{...st.cfg,[rk]:{...C,...o}},saved:null});
+    const all=[]; RG.forEach(g=>g[1].forEach(r=>all.push({k:r[0],name:r[1],user:r[2],group:g[0]})));
+    const cur=all.find(r=>r.k===rk);
+    const q=(st.q||'').trim().toLowerCase(), roles=[];
+    RG.forEach((g,gi)=>{const items=g[1].filter(r=>!q||(r[1]+' '+r[2]).toLowerCase().includes(q)); if(!items.length) return; roles.push({head:true,item:false,label:g[0],bt:roles.length?'#F0E9E9':'transparent'});
+      items.forEach(r=>roles.push({head:false,item:true,label:r[1],sub:r[2],fw:r[0]===rk?600:500,bg:r[0]===rk?'#FDECEC':'transparent',fg:r[0]===rk?'#C81B26':'#1F1A1A',dirty:!!st.cfg[r[0]],pick:()=>set({rk:r[0],saved:null})}));});
+    const T=[['scope','Phạm vi dữ liệu'],['dash','Khối thông tin Dashboard'],['alert','Cảnh báo và ngưỡng'],['form','Biểu mẫu và quyền']];
+    const sw=on=>({tb:on?'#E3222F':'#D9CFCF',kx:on?'23px':'3px'});
+    const scopeName=(SCOPES.find(s=>s[0]===C.scope)||SCOPES[0])[1];
+    const alOn=ALERTS.filter(a=>C.alerts[a[0]].on).length, blkOn=C.blocks.filter(Boolean).length, perm=C.forms.reduce((x,r)=>x+r.filter(Boolean).length,0);
+    return {
+      q:st.q, onQ:e=>set({q:e.target.value}), roles,
+      cur:{name:cur.name,group:cur.group,desc:'Người dùng mẫu: '+cur.user+' · phạm vi '+scopeName.toLowerCase()},
+      sumChips:[{l:'Phạm vi',v:scopeName},{l:'Khối Dashboard',v:blkOn+'/'+BLOCKS.length},{l:'Cảnh báo nhận',v:alOn+'/'+ALERTS.length},{l:'Quyền biểu mẫu',v:perm+'/'+FORMS.length*ACTS.length}],
+      tabs:T.map(([k,l])=>({label:l,fg:st.tab===k?'#C81B26':'#5E5454',bd:st.tab===k?'#E3222F':'transparent',fw:st.tab===k?600:500,go:()=>set({tab:k})})),
+      t1:st.tab==='scope', t2:st.tab==='dash', t3:st.tab==='alert', t4:st.tab==='form',
+      scopes:SCOPES.map(s=>{const on=C.scope===s[0];return {l:s[1],d:s[2],bg:on?'#FFF4F4':'#fff',bd:on?'2px solid #E3222F':'1px solid #E2DADA',pick:()=>{},op:on?'1':'0.45',cur:'default'};}),
+      levels:LEVELS.map(g=>({l:g[1],d:g[2],opts:g[3].map((o,i)=>{const on=C.lv[g[0]]===i;return {l:o,bg:on?'#FDECEC':'#fff',fg:on?'#C81B26':'#5E5454',bd:on?'#F2B8BD':'#E2DADA',pick:()=>put({lv:{...C.lv,[g[0]]:i}})};})})),
+      defs:[{l:'Kỳ báo cáo',v:'Tháng 12/2026'},{l:'Phạm vi',v:scopeName},{l:'Loại nhiệm vụ',v:'Tất cả'},{l:'Trạng thái',v:KIND(rk)==='team'?'Đang thực hiện':'Tất cả'}],
+      blocks:BLOCKS.map((b,i)=>({no:String(i+1).padStart(2,'0'),l:b[0],d:b[1],...sw(C.blocks[i]),tog:()=>{const a=C.blocks.slice();a[i]=!a[i];put({blocks:a});}})), blkOn:String(blkOn),
+      alerts:ALERTS.map(a=>{const c=C.alerts[a[0]];return {l:a[1],src:a[2],y:a[3],r:a[4],op:c.on?1:0.5,...sw(c.on),tog:()=>put({alerts:{...C.alerts,[a[0]]:{...c,on:!c.on}}}),
+        ch:CH.map(h=>{const on=!!c.ch[h];return {l:h,bg:on?'#E9F0FE':'#fff',fg:on?'#1446B0':'#8A7F7F',bd:on?'#C9D8FA':'#E2DADA',tog:()=>put({alerts:{...C.alerts,[a[0]]:{...c,ch:{...c.ch,[h]:!on}}}})};})};}), alOn:String(alOn), alTot:String(ALERTS.length),
+      acts:ACTS, forms:FORMS.map((f,i)=>({l:f[0],code:f[1],cells:ACTS.map((a,j)=>{const on=C.forms[i][j];return {on,lbl:a+' · '+f[0],bg:on?'#E3222F':'#fff',bd:on?'#E3222F':'#CFC5C5',tog:()=>{const m=C.forms.map(r=>r.slice());m[i][j]=!on;put({forms:m});}};})})),
+      save:()=>{const n=Object.keys(st.cfg).length; const sv={...st.sv}; Object.keys(st.cfg).forEach(k=>{sv[k]={...(sv[k]||{}),...st.cfg[k]};}); set({sv,saved:Date.now(),savedTxt:n?'Đã lưu cấu hình cho '+n+' vai trò. Thay đổi áp dụng từ lần đăng nhập tiếp theo.':'Không có thay đổi cần lưu.',cfg:{}});},
+      resetRole:()=>{const c={...st.cfg}, sv={...st.sv}; delete c[rk]; delete sv[rk]; set({cfg:c,sv,saved:null});},
+      saved:!!st.saved, savedTxt:st.savedTxt||''
+    };
+  }
+}
+</script>
+</body>
+</html>
