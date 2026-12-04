@@ -1,9 +1,10 @@
 (()=>{
   const repo='vietbe04/khcn', oldKey='khcn_ba_comments:'+location.pathname;
-  const candidates=[...document.querySelectorAll('.hero h1,.pagehead,.stats,.tablewrap,.searchrow,.module-card,.nav.active,th')];
+  const selector='main,header.hero,.pagehead,.stats,.stat,.searchrow,.tablewrap,table,thead,tbody,tr,th,td,.pager,.pager-controls,.cards,.module-card,.dialog,.dialog-head,.dialog-body,.dialog-foot,.formgrid,.field,.overlay,.tabs,.tab,.toolbar,.filters,.filter-row,nav a,button,a[href],input,select,textarea,label,[role="button"],[role="tab"],[role="dialog"],[data-commentable]';
+  let candidates=[],mode=false,selected=null,comments=[],legacy=[];
   const slug=s=>String(s||'vung').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,48)||'vung';
   const label=el=>{const h=el.querySelector('h1,h2,h3,th')||el.closest('tr')?.querySelector('td');return String((h?.innerText||el.innerText||el.getAttribute('aria-label')||el.tagName).trim().replace(/\s+/g,' ')).slice(0,120)};
-  const counts={};candidates.forEach(el=>{const text=label(el),base=slug(text),n=counts[base]||0;counts[base]=n+1;el.dataset.feedbackAnchor=`${base}-${n+1}`;el.dataset.commentLabel=text});
+  function scan(){const counts={};candidates=[...document.querySelectorAll(selector)].filter(el=>el.getClientRects().length&&!el.closest('.ba-fab,.ba-pop')&&!el.closest('[aria-hidden="true"]'));candidates.forEach(el=>{if(el.dataset.feedbackAnchor){const match=el.dataset.feedbackAnchor.match(/^(.*)-(\d+)$/);if(match)counts[match[1]]=Math.max(counts[match[1]]||0,Number(match[2]));return}const text=label(el),base=slug(`${el.tagName}-${text}`),n=(counts[base]||0)+1;counts[base]=n;el.dataset.feedbackAnchor=`${base}-${n}`;el.dataset.commentLabel=text});if(mode)candidates.forEach(el=>el.classList.add('ba-pickable'))}scan();
   const pageFile=location.pathname.split('/').filter(Boolean).pop()||'index.html',pageTitle=document.querySelector('.hero h1')?.textContent.trim()||document.title;
   const css=document.createElement('style');css.textContent=`
     .ba-fab{position:fixed;right:22px;bottom:18px;z-index:400;border:0;border-radius:24px;padding:11px 18px;background:#c9002b;color:#fff;font-weight:700;box-shadow:0 5px 18px #1113;cursor:pointer}
@@ -17,7 +18,7 @@
     .ba-toast{position:fixed;z-index:402;left:50%;bottom:22px;transform:translateX(-50%);background:#202b3c;color:white;padding:10px 15px;border-radius:9px;box-shadow:0 5px 20px #0003;font:12px Arial;max-width:min(520px,90vw)}`;document.head.append(css);
   const fab=document.createElement('button');fab.className='ba-fab';fab.type='button';fab.textContent='Góp ý · C';document.body.append(fab);
   const pop=document.createElement('aside');pop.className='ba-pop';pop.innerHTML='<header class="ba-pop-head"><span class="ba-pop-title">Góp ý nhanh</span><button class="ba-pop-close" title="Đóng (Esc)">×</button></header><div class="ba-pop-body"><div class="ba-target-name">Chọn thành phần trên màn hình</div><div class="ba-compose"><textarea placeholder="Nhập góp ý cho BA..."></textarea><div class="ba-actions"><button class="ba-action ba-cancel">Bỏ chọn</button><button class="ba-action primary ba-send">Gửi góp ý</button></div><div class="ba-hint">Gửi qua GitHub Issue để BA và nhóm cùng xem, cập nhật.</div></div><div class="ba-notes"></div></div>';document.body.append(pop);
-  const area=pop.querySelector('textarea'),targetName=pop.querySelector('.ba-target-name'),notes=pop.querySelector('.ba-notes');let mode=false,selected=null,comments=[],legacy=[];
+  const area=pop.querySelector('textarea'),targetName=pop.querySelector('.ba-target-name'),notes=pop.querySelector('.ba-notes');
   function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
   function toast(text){const t=document.createElement('div');t.className='ba-toast';t.textContent=text;document.body.append(t);setTimeout(()=>t.remove(),4000)}
   function parseBody(body){const m=String(body||'').match(/<!-- BA_FEEDBACK:([\s\S]*?) -->/);let meta={};if(m){try{meta=JSON.parse(m[1])}catch{}}return{meta,text:String(body||'').replace(/<!-- BA_FEEDBACK:[\s\S]*? -->/,'').trim()}}
@@ -34,5 +35,6 @@
   fab.onclick=toggle;pop.querySelector('.ba-pop-close').onclick=()=>{exit()};pop.querySelector('.ba-cancel').onclick=()=>{closePop();mode=false;fab.classList.remove('on');fab.textContent='Góp ý · C';candidates.forEach(e=>e.classList.remove('ba-pickable'))};pop.querySelector('.ba-send').onclick=()=>{const text=area.value.trim();if(!selected){targetName.textContent='Chọn thành phần trên màn hình trước.';return}if(!text){area.focus();return}openIssue(text,selected.target,selected);area.value='';closePop();mode=false;fab.classList.remove('on');fab.textContent='Góp ý · C';candidates.forEach(e=>e.classList.remove('ba-pickable'))};
   document.addEventListener('keydown',e=>{if(e.key.toLowerCase()==='c'&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!['INPUT','TEXTAREA','SELECT'].includes(document.activeElement.tagName)){e.preventDefault();toggle()}if(e.key==='Escape'&&(mode||pop.classList.contains('open'))){e.preventDefault();exit()}});
   document.addEventListener('click',e=>{if(!mode||pop.contains(e.target)||fab.contains(e.target))return;const el=e.target.closest('.ba-pickable');if(!el)return;e.preventDefault();e.stopPropagation();choose(el,e)},true);
+  const observer=new MutationObserver(()=>scan());observer.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class','style']});
   window.addEventListener('scroll',()=>{if(selected?.el&&pop.classList.contains('open'))position(selected.el);drawPins()},{passive:true});window.addEventListener('resize',drawPins);load();
 })();
