@@ -1,0 +1,84 @@
+name: Sync BA feedback and deploy Pages
+
+on:
+  issues:
+    types: [opened, edited, closed, reopened]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  issues: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages-feedback
+  cancel-in-progress: false
+
+jobs:
+  sync-and-deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Sync BA Issues to JSON
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            const issues = await github.paginate(github.rest.issues.listForRepo, {
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              state: 'all',
+              per_page: 100
+            });
+            const rows = issues
+              .filter(issue => !issue.pull_request && issue.body && issue.body.includes('<!-- BA_FEEDBACK:'))
+              .map(issue => {
+                const match = issue.body.match(/<!-- BA_FEEDBACK:([\s\S]*?) -->/);
+                let meta = {};
+                if (match) { try { meta = JSON.parse(match[1]); } catch (_) {} }
+                const text = issue.body.replace(/<!-- BA_FEEDBACK:[\s\S]*? -->/, '').trim();
+                return {
+                  number: issue.number,
+                  title: issue.title,
+                  body: issue.body,
+                  text,
+                  meta,
+                  pageFile: meta.pageFile || '',
+                  pageTitle: meta.pageTitle || '',
+                  target: meta.target || '',
+                  anchorId: meta.anchorId || '',
+                  x: meta.x ?? 50,
+                  y: meta.y ?? 50,
+                  url: issue.html_url,
+                  state: issue.state,
+                  author: issue.user?.login || 'BA',
+                  createdAt: issue.created_at,
+                  updatedAt: issue.updated_at
+                };
+              })
+              .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+            fs.mkdirSync('feedback', { recursive: true });
+            fs.writeFileSync('feedback/ba-comments.json', JSON.stringify(rows, null, 2) + '\n');
+      - name: Commit feedback snapshot to repository
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add feedback/ba-comments.json
+          if ! git diff --cached --quiet; then
+            git commit -m "Sync BA feedback from GitHub Issues"
+            git push
+          fi
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+      - name: Upload site
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: .
+      - name: Deploy site
+        id: deployment
+        uses: actions/deploy-pages@v5
