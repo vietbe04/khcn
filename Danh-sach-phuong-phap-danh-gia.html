@@ -64,7 +64,7 @@
   </section></div>
   <script>
     const KEY='khcn_common_evaluation_methods';
-    const DEMO_MIGRATION_KEY='khcn_eval_methods_technical_demo_v2';
+    const DEMO_MIGRATION_KEY='khcn_5g_method_catalog_v1';
     let page=1,perPage=10,editIndex=-1,initial='',pending=null;
     function load(){
       let saved;
@@ -72,8 +72,8 @@
       const defaults=(window.KHCN_EVALUATION_METHODS||[]).map(row=>({...row,description:row.description||''}));
       if(!Array.isArray(saved)){localStorage.setItem(KEY,JSON.stringify(defaults));return defaults}
       if(localStorage.getItem(DEMO_MIGRATION_KEY)!=='done'){
-        const demoCodes=new Set(['PP_DOI_CHIEU','PP_KIEM_THU_LAB','PP_DO_KIEM_RF']);
-        defaults.filter(row=>demoCodes.has(row.code)&&!saved.some(item=>item.code===row.code)).forEach(row=>saved.push(row));
+        const oldCodes=new Set(['AUTO_A05_DG','kythuat-gia','GIA_CODINH','PP_KYTHUAT','kythuat_gia','PP_gia_danhgia','Pp_gia_thap','PP_DOI_CHIEU','PP_KIEM_THU_LAB','PP_DO_KIEM_RF']);
+        saved=saved.filter(item=>!oldCodes.has(item.code));defaults.forEach(row=>saved.push(row));
         localStorage.setItem(KEY,JSON.stringify(saved));localStorage.setItem(DEMO_MIGRATION_KEY,'done');
       }
       return saved;

@@ -1,22 +1,16 @@
-// Static unit catalog used by the KHCN prototype until it is connected to a backend.
+// Starter units for the KHCN 5G base-station acceptance prototype.
 window.KHCN_COMMON_UNITS = [
-  { code: 'AUTO_A03_DVT', name: 'AUTO_A03 Đơn vị E2E', order: 1, active: true },
-  { code: 'QA_DB01', name: 'Hộp DB1', order: 2, active: true },
-  { code: 'QA_ERR05', name: 'Hộp chạm', order: 3, active: true },
-  { code: 'QA_ERR04', name: 'Hộp chạm', order: 4, active: true },
-  { code: 'QA_ERR02', name: 'Hộp lỗi', order: 5, description: 'Thử lỗi', active: true },
-  { code: 'QA_MT07', name: 'Hộp MT7', order: 6, description: 'Dòng 1, dòng 2, dòng 3', active: true },
-  { code: 'QA_MT06', name: 'Hộp MT6', order: 7, active: true },
-  { code: 'QA_MT05', name: 'Hộp MT5', order: 8, active: true },
-  { code: 'QA_MT04', name: 'Hộp MT4', order: 9, active: true },
-  { code: 'QA_MT02', name: 'Hộp MT2', order: 10, active: true },
-  { code: 'PCT', name: 'Phần trăm (%)', order: 11, active: true },
-  { code: 'MHZ', name: 'Megahertz (MHz)', order: 12, active: true },
-  { code: 'GHZ', name: 'Gigahertz (GHz)', order: 13, active: true },
-  { code: 'DBM', name: 'dBm', order: 14, active: true },
-  { code: 'DB', name: 'Decibel (dB)', order: 15, active: true },
-  { code: 'MBPS', name: 'Megabit/giây (Mbps)', order: 16, active: true },
-  { code: 'MS', name: 'Millisecond (ms)', order: 17, active: true },
-  { code: 'SA_NSA', name: 'Chế độ (SA / NSA)', order: 18, active: true },
-  { code: 'FDD_TDD', name: 'Kiểu duplex (FDD / TDD)', order: 19, active: true }
+  { code: 'BAND_NR', name: 'Băng tần NR (nXX)', order: 1, description: 'Mã băng tần NR theo 3GPP TS 38.104.', active: true },
+  { code: 'MHZ', name: 'Megahertz (MHz)', order: 2, description: 'Đơn vị tần số và băng thông kênh.', active: true },
+  { code: 'GHZ', name: 'Gigahertz (GHz)', order: 3, description: 'Đơn vị tần số vô tuyến.', active: true },
+  { code: 'DBM', name: 'dBm', order: 4, description: 'Mức công suất tuyệt đối.', active: true },
+  { code: 'PCT', name: 'Phần trăm (%)', order: 5, description: 'Tỷ lệ phần trăm, ví dụ EVM.', active: true },
+  { code: 'DB', name: 'Decibel (dB)', order: 6, description: 'Tỷ số công suất, ví dụ ACLR.', active: true },
+  { code: 'MBPS', name: 'Megabit/giây (Mbps)', order: 7, description: 'Thông lượng dữ liệu.', active: true },
+  { code: 'MS', name: 'Millisecond (ms)', order: 8, description: 'Độ trễ truyền dữ liệu.', active: true },
+  { code: 'PORT', name: 'Cổng RF', order: 9, description: 'Số cổng anten hoặc cổng RF.', active: true },
+  { code: 'LAYER', name: 'Lớp MIMO', order: 10, description: 'Số lớp truyền MIMO cấu hình.', active: true },
+  { code: 'SA_NSA', name: 'Chế độ SA / NSA', order: 11, description: 'Standalone hoặc Non-Standalone.', active: true },
+  { code: 'CELSIUS', name: 'Độ C (°C)', order: 12, description: 'Nhiệt độ môi trường vận hành.', active: true },
+  { code: 'DUPLEX', name: 'Phương thức FDD / TDD', order: 13, description: 'Phương thức song công được thiết bị hỗ trợ.', active: true }
 ];

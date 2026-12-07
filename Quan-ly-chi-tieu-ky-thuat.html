@@ -65,7 +65,7 @@
         <div class="pagehead">
           <div>
             <h2 class="section-title">Quản lý chỉ tiêu kỹ thuật</h2>
-            <p class="sub">Quản lý đơn vị đo và phương pháp đánh giá cho chỉ tiêu kỹ thuật.</p>
+            <p class="sub">Bộ mẫu kiểm tra trạm gốc 5G. Tham chiếu <a href="https://portal.3gpp.org/desktopmodules/Specifications/SpecificationDetails.aspx?specificationId=3202" target="_blank" rel="noopener">3GPP TS 38.104</a> và <a href="https://portal.3gpp.org/desktopmodules/Specifications/SpecificationDetails.aspx?specificationId=3367" target="_blank" rel="noopener">TS 38.141-1</a>; ngưỡng đạt cần lấy theo hồ sơ dự án.</p>
           </div>
           <button class="button primary" onclick="openForm()">＋ Thêm chỉ tiêu</button>
         </div>
@@ -128,24 +128,36 @@
     const KEY='khcn_technical_criteria';
     const METHOD_KEY='khcn_common_evaluation_methods';
     const UNIT_KEY='khcn_common_units';
-    const METHOD_MIGRATION_KEY='khcn_eval_methods_technical_demo_v2';
+    const METHOD_MIGRATION_KEY='khcn_5g_method_catalog_v1';
+    const UNIT_MIGRATION_KEY='khcn_5g_unit_catalog_v1';
+    const DATA_MIGRATION_KEY='khcn_5g_acceptance_seed_v1';
     let page=1,perPage=10,editIndex=-1,initial='',pending=null;
     const seed=[
-      {criterion:'Tiêu chuẩn đáp ứng',unitCode:'PCT',methodCode:'PP_DOI_CHIEU',active:true},
-      {criterion:'Chế độ hoạt động',unitCode:'SA_NSA',methodCode:'PP_KIEM_THU_LAB',active:true},
-      {criterion:'Công nghệ, duplex',unitCode:'MHZ',methodCode:'PP_DO_KIEM_RF',active:true}
+      {criterion:'Băng tần NR hỗ trợ',unitCode:'BAND_NR',methodCode:'PP_DOI_CHIEU',active:true},
+      {criterion:'Chế độ triển khai SA / NSA',unitCode:'SA_NSA',methodCode:'PP_KIEM_THU_LAB',active:true},
+      {criterion:'Phương thức song công FDD / TDD',unitCode:'DUPLEX',methodCode:'PP_DOI_CHIEU',active:true},
+      {criterion:'Băng thông kênh NR',unitCode:'MHZ',methodCode:'PP_DO_KIEM_RF',active:true},
+      {criterion:'Công suất phát cực đại',unitCode:'DBM',methodCode:'PP_DO_KIEM_RF',active:true},
+      {criterion:'Độ lớn vector sai số (EVM)',unitCode:'PCT',methodCode:'PP_DO_KIEM_RF',active:true},
+      {criterion:'Tỷ số công suất rò kênh lân cận (ACLR)',unitCode:'DB',methodCode:'PP_DO_KIEM_RF',active:true},
+      {criterion:'Độ nhạy thu',unitCode:'DBM',methodCode:'PP_DO_KIEM_RF',active:true},
+      {criterion:'Thông lượng đường xuống',unitCode:'MBPS',methodCode:'PP_THROUGHPUT',active:true},
+      {criterion:'Độ trễ mặt phẳng người dùng',unitCode:'MS',methodCode:'PP_LATENCY',active:true},
+      {criterion:'Số cổng RF hỗ trợ',unitCode:'PORT',methodCode:'PP_DOI_CHIEU',active:true},
+      {criterion:'Dải nhiệt độ vận hành',unitCode:'CELSIUS',methodCode:'PP_KIEM_TRA_NHIET',active:true}
     ];
-    const demoValues={
-      'Tiêu chuẩn đáp ứng':{unitCode:'PCT',methodCode:'PP_DOI_CHIEU'},
-      'Chế độ hoạt động':{unitCode:'SA_NSA',methodCode:'PP_KIEM_THU_LAB'},
-      'Công nghệ, duplex':{unitCode:'MHZ',methodCode:'PP_DO_KIEM_RF'}
+    const legacyCriterionMap={
+      'Tiêu chuẩn đáp ứng':seed[0],
+      'Chế độ hoạt động':seed[1],
+      'Công nghệ, duplex':seed[2]
     };
 
     function units(){
       const source=window.KHCN_COMMON_UNITS||[];let saved;
       try{saved=JSON.parse(localStorage.getItem(UNIT_KEY))}catch{}
-      if(Array.isArray(saved))return saved;
-      localStorage.setItem(UNIT_KEY,JSON.stringify(source));return source;
+      if(!Array.isArray(saved)){localStorage.setItem(UNIT_KEY,JSON.stringify(source));localStorage.setItem(UNIT_MIGRATION_KEY,'done');return source}
+      if(localStorage.getItem(UNIT_MIGRATION_KEY)!=='done'){const oldCodes=new Set(['AUTO_A03_DVT','QA_DB01','QA_ERR05','QA_ERR04','QA_ERR02','QA_MT07','QA_MT06','QA_MT05','QA_MT04','QA_MT02']);saved=saved.filter(row=>!oldCodes.has(row.code));for(const item of source)if(!saved.some(row=>row.code===item.code))saved.push(item);localStorage.setItem(UNIT_KEY,JSON.stringify(saved));localStorage.setItem(UNIT_MIGRATION_KEY,'done')}
+      return saved;
     }
     function unitByCode(code){return units().find(x=>x.code===code)}
     function activeUnits(){return units().filter(x=>x.active!==false).sort((a,b)=>(a.order||0)-(b.order||0))}
@@ -156,8 +168,8 @@
       try{saved=JSON.parse(localStorage.getItem(METHOD_KEY))}catch{}
       if(!Array.isArray(saved))return source;
       if(localStorage.getItem(METHOD_MIGRATION_KEY)!=='done'){
-        const codes=new Set(['PP_DOI_CHIEU','PP_KIEM_THU_LAB','PP_DO_KIEM_RF']);
-        source.filter(row=>codes.has(row.code)&&!saved.some(item=>item.code===row.code)).forEach(row=>saved.push(row));
+        const oldCodes=new Set(['AUTO_A05_DG','kythuat-gia','GIA_CODINH','PP_KYTHUAT','kythuat_gia','PP_gia_danhgia','Pp_gia_thap','PP_DOI_CHIEU','PP_KIEM_THU_LAB','PP_DO_KIEM_RF']);
+        saved=saved.filter(item=>!oldCodes.has(item.code));source.forEach(row=>saved.push(row));
         localStorage.setItem(METHOD_KEY,JSON.stringify(saved));localStorage.setItem(METHOD_MIGRATION_KEY,'done');
       }
       return saved;
@@ -178,13 +190,14 @@
         if(Array.isArray(current)){
           let changed=false;
           const rows=current.map(item=>{
-            const row=normalize(item),sample=demoValues[row.criterion];
-            if(sample){
-              if(!row.unitCode||!unitByCode(row.unitCode)){row.unitCode=sample.unitCode;changed=true}
-              if(!row.methodCode||row.methodCode==='AUTO_A05_DG'){row.methodCode=sample.methodCode;changed=true}
-            }
-            return row;
+            const row=normalize(item);return row;
           });
+          if(localStorage.getItem(DATA_MIGRATION_KEY)!=='done'){
+            const rowsByName=new Map(seed.map(row=>[row.criterion,row]));
+            const migrated=rows.map(row=>{const replacement=legacyCriterionMap[row.criterion];if(!replacement)return row;rowsByName.delete(replacement.criterion);return {...row,...replacement,updatedAt:row.updatedAt||'2026-12-01'}});
+            for(const row of seed)if(!migrated.some(item=>item.criterion===row.criterion))migrated.push({...row,updatedAt:'2026-12-01'});
+            localStorage.setItem(DATA_MIGRATION_KEY,'done');store(migrated);return migrated;
+          }
           if(changed||JSON.stringify(rows)!==JSON.stringify(current))store(rows);
           return rows;
         }
