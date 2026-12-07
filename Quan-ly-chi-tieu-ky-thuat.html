@@ -41,7 +41,7 @@
           <table>
             <thead><tr>
               <th class="center">STT</th><th>Thao tác</th><th class="center">Trạng thái</th>
-              <th>Đơn vị đo</th><th>Phương pháp đánh giá</th>
+              <th>Tiêu chí</th><th>Đơn vị đo</th><th>Phương pháp đánh giá</th>
             </tr></thead>
             <tbody id="rows"></tbody>
           </table>
@@ -56,6 +56,7 @@
       <header class="dialog-head"><h2 id="formTitle">Thêm chỉ tiêu kỹ thuật</h2><button class="xbtn" aria-label="Đóng" onclick="requestClose()">×</button></header>
       <div class="dialog-body">
         <div class="formgrid">
+          <div class="field"><label for="f_criterion">Tiêu chí <em>*</em></label><input id="f_criterion" placeholder="Nhập tiêu chí kỹ thuật"></div>
           <div class="field"><label for="f_unit">Đơn vị đo <em>*</em></label><input id="f_unit" placeholder="VD: lần, dB, Mbps"></div>
           <div class="field"><label for="f_method">Phương pháp đánh giá <em>*</em></label><select id="f_method"></select></div>
         </div>
@@ -77,9 +78,9 @@
     const METHOD_KEY='khcn_common_evaluation_methods';
     let page=1,perPage=10,editIndex=-1,initial='',pending=null;
     const seed=[
-      {indicator:'Tiêu chuẩn đáp ứng',unit:'',methodCode:'',active:true},
-      {indicator:'Chế độ hoạt động',unit:'',methodCode:'',active:true},
-      {indicator:'Công nghệ, duplex',unit:'',methodCode:'',active:true}
+      {criterion:'Tiêu chuẩn đáp ứng',unit:'',methodCode:'',active:true},
+      {criterion:'Chế độ hoạt động',unit:'',methodCode:'',active:true},
+      {criterion:'Công nghệ, duplex',unit:'',methodCode:'',active:true}
     ];
 
     function methods(){
@@ -93,7 +94,7 @@
     function normalize(row){
       const oldMethod=row.methodCode||row.evaluationMethodCode||row.method||row.evaluationMethod||'';
       const found=methods().find(x=>x.code===oldMethod||x.name===oldMethod);
-      return {...row,unit:row.unit||row.measurementUnit||row.unitOfMeasure||'',methodCode:found?.code||oldMethod||'',active:row.active!==false};
+      return {...row,criterion:row.criterion||row.indicator||row.name||'',unit:row.unit||row.measurementUnit||row.unitOfMeasure||'',methodCode:found?.code||oldMethod||'',active:row.active!==false};
     }
     function load(){
       try{
@@ -107,13 +108,13 @@
     function store(rows){localStorage.setItem(KEY,JSON.stringify(rows))}
     function esc(value){return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
     function icon(name){return name==='edit'?'<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m15 5 4 4M4 20l4-.8L19 8a2.8 2.8 0 0 0-4-4L4 15z"/></svg>':'<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h16M10 11v6m4-6v6M6 7l1 14h10l1-14M9 7V4h6v3"/></svg>'}
-    function filtered(rows=load()){const q=document.getElementById('search').value.trim().toLowerCase();return rows.filter(row=>`${row.unit} ${methodByCode(row.methodCode)?.code||''} ${methodByCode(row.methodCode)?.name||''}`.toLowerCase().includes(q))}
+    function filtered(rows=load()){const q=document.getElementById('search').value.trim().toLowerCase();return rows.filter(row=>`${row.criterion} ${row.unit} ${methodByCode(row.methodCode)?.code||''} ${methodByCode(row.methodCode)?.name||''}`.toLowerCase().includes(q))}
     function render(){
       const all=load(),data=filtered(all),start=(page-1)*perPage;
       document.getElementById('rows').innerHTML=data.slice(start,start+perPage).map((row,index)=>{
         const i=all.indexOf(row),method=methodByCode(row.methodCode);
-        return `<tr><td class="center">${start+index+1}</td><td><div class="actions"><button class="button icon" title="Sửa" onclick="openForm(${i})">${icon('edit')}</button><button class="button icon danger" title="Xóa" onclick="askDelete(${i})">${icon('delete')}</button></div></td><td class="center"><label class="status-switch" title="${row.active?'Đang áp dụng':'Ngừng áp dụng'}"><input type="checkbox" ${row.active?'checked':''} onchange="askStatus(${i},this.checked)"><span class="slider"></span></label></td><td>${esc(row.unit||'—')}</td><td>${method?`<b>${esc(method.code)}</b><br><small>${esc(method.name)}</small>`:esc(row.methodCode||'—')}</td></tr>`;
-      }).join('')||'<tr><td colspan="5" class="empty">Không có dữ liệu phù hợp</td></tr>';
+        return `<tr><td class="center">${start+index+1}</td><td><div class="actions"><button class="button icon" title="Sửa" onclick="openForm(${i})">${icon('edit')}</button><button class="button icon danger" title="Xóa" onclick="askDelete(${i})">${icon('delete')}</button></div></td><td class="center"><label class="status-switch" title="${row.active?'Đang áp dụng':'Ngừng áp dụng'}"><input type="checkbox" ${row.active?'checked':''} onchange="askStatus(${i},this.checked)"><span class="slider"></span></label></td><td>${esc(row.criterion||'—')}</td><td>${esc(row.unit||'—')}</td><td>${method?`<b>${esc(method.code)}</b><br><small>${esc(method.name)}</small>`:esc(row.methodCode||'—')}</td></tr>`;
+      }).join('')||'<tr><td colspan="6" class="empty">Không có dữ liệu phù hợp</td></tr>';
       document.getElementById('totalRows').textContent=`Tổng số bản ghi: ${data.length}`;
       const pages=Math.max(1,Math.ceil(data.length/perPage));
       document.getElementById('pager').innerHTML=`<button onclick="go(1)" ${page===1?'disabled':''}>«</button><button onclick="go(${page-1})" ${page===1?'disabled':''}>‹</button><button class="active">${page}</button><button onclick="go(${page+1})" ${page>=pages?'disabled':''}>›</button><button onclick="go(${pages})" ${page>=pages?'disabled':''}>»</button>`;
@@ -126,14 +127,15 @@
     }
     function openForm(index=-1){
       editIndex=index;
-      const row=index<0?{unit:'',methodCode:''}:load()[index];
+      const row=index<0?{criterion:'',unit:'',methodCode:''}:load()[index];
       document.getElementById('formTitle').textContent=index<0?'Thêm chỉ tiêu kỹ thuật':'Chỉnh sửa chỉ tiêu kỹ thuật';
+      document.getElementById('f_criterion').value=row.criterion||'';
       document.getElementById('f_unit').value=row.unit||'';
       fillMethodOptions(row.methodCode||'');
       initial=fingerprint();
       document.getElementById('formOverlay').classList.add('show');
     }
-    function fingerprint(){return JSON.stringify([document.getElementById('f_unit').value,document.getElementById('f_method').value])}
+    function fingerprint(){return JSON.stringify([document.getElementById('f_criterion').value,document.getElementById('f_unit').value,document.getElementById('f_method').value])}
     function requestClose(){if(fingerprint()!==initial)confirmAction('Đóng biểu mẫu','Bạn có chắc muốn đóng popup này? Các thay đổi bạn vừa thực hiện sẽ không được lưu lại.','Đóng',()=>document.getElementById('formOverlay').classList.remove('show'),'Tiếp tục chỉnh sửa');else document.getElementById('formOverlay').classList.remove('show')}
     function overlayClick(event){if(event.target.id==='formOverlay')requestClose()}
     function askStatus(index,on){const row=load()[index];confirmAction(on?'Kích hoạt':'Dừng hoạt động',`Bạn có chắc muốn ${on?'kích hoạt':'dừng hoạt động'} chỉ tiêu kỹ thuật này không?`,'Có',()=>{const rows=load();rows[index].active=on;store(rows);render()})}
@@ -146,10 +148,10 @@
     function cancelConfirm(){closeConfirm()}
     function closeConfirm(){document.getElementById('confirmOverlay').classList.remove('show');pending=null;render()}
     function save(){
-      const unit=document.getElementById('f_unit').value.trim(),methodCode=document.getElementById('f_method').value;
-      if(!unit||!methodCode){alert('Vui lòng nhập đơn vị đo và chọn phương pháp đánh giá.');return}
+      const criterion=document.getElementById('f_criterion').value.trim(),unit=document.getElementById('f_unit').value.trim(),methodCode=document.getElementById('f_method').value;
+      if(!criterion||!unit||!methodCode){alert('Vui lòng nhập tiêu chí, đơn vị đo và chọn phương pháp đánh giá.');return}
       const rows=load(),previous=editIndex<0?{}:rows[editIndex];
-      const row={...previous,unit,methodCode,active:previous.active!==false};
+      const row={...previous,criterion,unit,methodCode,active:previous.active!==false};
       if(editIndex<0)rows.unshift(row);else rows[editIndex]=row;
       store(rows);document.getElementById('formOverlay').classList.remove('show');page=1;render();
     }
