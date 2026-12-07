@@ -78,10 +78,15 @@
     const METHOD_KEY='khcn_common_evaluation_methods';
     let page=1,perPage=10,editIndex=-1,initial='',pending=null;
     const seed=[
-      {criterion:'Tiêu chuẩn đáp ứng',unit:'',methodCode:'',active:true},
-      {criterion:'Chế độ hoạt động',unit:'',methodCode:'',active:true},
-      {criterion:'Công nghệ, duplex',unit:'',methodCode:'',active:true}
+      {criterion:'Tiêu chuẩn đáp ứng',unit:'Mức đáp ứng',methodCode:'AUTO_A05_DG',active:true},
+      {criterion:'Chế độ hoạt động',unit:'SA / NSA',methodCode:'AUTO_A05_DG',active:true},
+      {criterion:'Công nghệ, duplex',unit:'FDD / TDD',methodCode:'AUTO_A05_DG',active:true}
     ];
+    const demoValues={
+      'Tiêu chuẩn đáp ứng':{unit:'Mức đáp ứng',methodCode:'AUTO_A05_DG'},
+      'Chế độ hoạt động':{unit:'SA / NSA',methodCode:'AUTO_A05_DG'},
+      'Công nghệ, duplex':{unit:'FDD / TDD',methodCode:'AUTO_A05_DG'}
+    };
 
     function methods(){
       const source=window.KHCN_EVALUATION_METHODS||[];
@@ -99,7 +104,19 @@
     function load(){
       try{
         const current=JSON.parse(localStorage.getItem(KEY));
-        if(Array.isArray(current))return current.map(normalize);
+        if(Array.isArray(current)){
+          let changed=false;
+          const rows=current.map(item=>{
+            const row=normalize(item),sample=demoValues[row.criterion];
+            if(sample){
+              if(!row.unit){row.unit=sample.unit;changed=true}
+              if(!row.methodCode){row.methodCode=sample.methodCode;changed=true}
+            }
+            return row;
+          });
+          if(changed)store(rows);
+          return rows;
+        }
       }catch{}
       const rows=seed.map(normalize);
       localStorage.setItem(KEY,JSON.stringify(rows));
