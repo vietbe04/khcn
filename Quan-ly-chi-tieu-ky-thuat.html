@@ -8,18 +8,20 @@
   <script src="common-evaluation-methods.js"></script>
   <script src="common-units.js"></script>
   <style>
-    .technical-table{table-layout:fixed;min-width:920px}
-    .technical-table col:nth-child(1){width:5%}
-    .technical-table col:nth-child(2){width:9%}
-    .technical-table col:nth-child(3){width:8%}
-    .technical-table col:nth-child(4){width:21%}
-    .technical-table col:nth-child(5){width:20%}
-    .technical-table col:nth-child(6){width:37%}
+    .technical-table{table-layout:fixed;min-width:1120px}
+    .technical-table col:nth-child(1){width:4%}
+    .technical-table col:nth-child(2){width:8%}
+    .technical-table col:nth-child(3){width:7%}
+    .technical-table col:nth-child(4){width:17%}
+    .technical-table col:nth-child(5){width:26%}
+    .technical-table col:nth-child(6){width:15%}
+    .technical-table col:nth-child(7){width:23%}
     .technical-table th:nth-child(2),.technical-table td:nth-child(2){padding-left:8px;padding-right:8px}
     .technical-table td:nth-child(2) .actions{justify-content:center;gap:4px}
     .technical-table th:nth-child(3),.technical-table td:nth-child(3){padding-left:6px;padding-right:6px}
     .method-cell{overflow-wrap:anywhere;line-height:1.35}
     .method-cell small{color:var(--muted)}
+    .description-cell{overflow-wrap:anywhere;white-space:pre-line;color:#475467;line-height:1.4}
     .technical-pager{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:14px 4px;color:var(--muted);font-size:12px}
     .technical-pager-left,.technical-pager-right{display:flex;align-items:center;gap:12px}
     .technical-pager select{height:36px;padding:0 12px;border:1px solid #cfd5dd;border-radius:9px;background:#fff;color:#475467}
@@ -89,7 +91,7 @@
             <colgroup><col><col><col><col><col><col></colgroup>
             <thead><tr>
               <th class="center">STT</th><th>Thao tác</th><th class="center">Trạng thái</th>
-              <th>Tiêu chí kỹ thuật</th><th>Đơn vị tính</th><th>Phương pháp đánh giá</th>
+              <th>Tiêu chí kỹ thuật</th><th>Mô tả</th><th>Đơn vị tính</th><th>Phương pháp đánh giá</th>
             </tr></thead>
             <tbody id="rows"></tbody>
           </table>
@@ -109,6 +111,7 @@
         <div class="formgrid">
           <div class="field"><label for="f_criterion">Tiêu chí kỹ thuật <em>*</em></label><input id="f_criterion" placeholder="Nhập tiêu chí kỹ thuật"></div>
           <div class="field"><label for="f_unit">Đơn vị tính <em>*</em></label><select id="f_unit"></select></div>
+          <div class="field full"><label for="f_description">Mô tả</label><textarea id="f_description" placeholder="Mô tả yêu cầu, điều kiện đo hoặc cách hiểu chỉ tiêu"></textarea></div>
           <div class="field full"><label for="f_method">Phương pháp đánh giá <em>*</em></label><select id="f_method"></select></div>
         </div>
       </div>
@@ -133,18 +136,18 @@
     const DATA_MIGRATION_KEY='khcn_5g_acceptance_seed_v1';
     let page=1,perPage=10,editIndex=-1,initial='',pending=null;
     const seed=[
-      {criterion:'Băng tần NR hỗ trợ',unitCode:'BAND_NR',methodCode:'PP_DOI_CHIEU',active:true},
-      {criterion:'Chế độ triển khai SA / NSA',unitCode:'SA_NSA',methodCode:'PP_KIEM_THU_LAB',active:true},
-      {criterion:'Phương thức song công FDD / TDD',unitCode:'DUPLEX',methodCode:'PP_DOI_CHIEU',active:true},
-      {criterion:'Băng thông kênh NR',unitCode:'MHZ',methodCode:'PP_DO_KIEM_RF',active:true},
-      {criterion:'Công suất phát cực đại',unitCode:'DBM',methodCode:'PP_DO_KIEM_RF',active:true},
-      {criterion:'Độ lớn vector sai số (EVM)',unitCode:'PCT',methodCode:'PP_DO_KIEM_RF',active:true},
-      {criterion:'Tỷ số công suất rò kênh lân cận (ACLR)',unitCode:'DB',methodCode:'PP_DO_KIEM_RF',active:true},
-      {criterion:'Độ nhạy thu',unitCode:'DBM',methodCode:'PP_DO_KIEM_RF',active:true},
-      {criterion:'Thông lượng đường xuống',unitCode:'MBPS',methodCode:'PP_THROUGHPUT',active:true},
-      {criterion:'Độ trễ mặt phẳng người dùng',unitCode:'MS',methodCode:'PP_LATENCY',active:true},
-      {criterion:'Số cổng RF hỗ trợ',unitCode:'PORT',methodCode:'PP_DOI_CHIEU',active:true},
-      {criterion:'Dải nhiệt độ vận hành',unitCode:'CELSIUS',methodCode:'PP_KIEM_TRA_NHIET',active:true}
+      {criterion:'Băng tần NR hỗ trợ',description:'Danh sách băng tần NR mà cấu hình trạm gốc hỗ trợ; đối chiếu theo băng tần khai báo và 3GPP TS 38.104.',unitCode:'BAND_NR',methodCode:'PP_DOI_CHIEU',active:true},
+      {criterion:'Chế độ triển khai SA / NSA',description:'Các chế độ triển khai hỗ trợ; xác nhận đăng ký UE và thiết lập kết nối theo kịch bản mạng đã thống nhất.',unitCode:'SA_NSA',methodCode:'PP_KIEM_THU_LAB',active:true},
+      {criterion:'Phương thức song công FDD / TDD',description:'Phương thức song công được hỗ trợ theo băng tần và cấu hình thiết bị công bố.',unitCode:'DUPLEX',methodCode:'PP_DOI_CHIEU',active:true},
+      {criterion:'Băng thông kênh NR',description:'Các mức băng thông kênh hỗ trợ theo băng tần, cấu hình sóng mang và yêu cầu của dự án.',unitCode:'MHZ',methodCode:'PP_DO_KIEM_RF',active:true},
+      {criterion:'Công suất phát cực đại',description:'Công suất phát cực đại tại cấu hình cổng/anten và băng tần được nghiệm thu; ghi rõ điều kiện đo.',unitCode:'DBM',methodCode:'PP_DO_KIEM_RF',active:true},
+      {criterion:'Độ lớn vector sai số (EVM)',description:'Đo EVM của tín hiệu phát theo dạng điều chế và cấu hình thử áp dụng trong 3GPP TS 38.104.',unitCode:'PCT',methodCode:'PP_DO_KIEM_RF',active:true},
+      {criterion:'Tỷ số công suất rò kênh lân cận (ACLR)',description:'Đo tỷ số công suất kênh được gán với kênh lân cận theo cấu hình sóng mang và băng thông thử.',unitCode:'DB',methodCode:'PP_DO_KIEM_RF',active:true},
+      {criterion:'Độ nhạy thu',description:'Đánh giá mức tín hiệu thu tối thiểu đáp ứng điều kiện chất lượng thu theo cấu hình thử áp dụng.',unitCode:'DBM',methodCode:'PP_DO_KIEM_RF',active:true},
+      {criterion:'Thông lượng đường xuống',description:'Đo thông lượng tải xuống tại cấu hình băng thông, MIMO, số UE và tải mạng được thống nhất.',unitCode:'MBPS',methodCode:'PP_THROUGHPUT',active:true},
+      {criterion:'Độ trễ mặt phẳng người dùng',description:'Ghi rõ điểm đo, chiều đo, tải mạng, số mẫu và thống kê kết quả độ trễ.',unitCode:'MS',methodCode:'PP_LATENCY',active:true},
+      {criterion:'Số cổng RF hỗ trợ',description:'Số cổng RF/anten theo cấu hình phần cứng được chào và nghiệm thu.',unitCode:'PORT',methodCode:'PP_DOI_CHIEU',active:true},
+      {criterion:'Dải nhiệt độ vận hành',description:'Dải nhiệt độ môi trường thiết bị công bố và điều kiện thử theo yêu cầu dự án.',unitCode:'CELSIUS',methodCode:'PP_KIEM_TRA_NHIET',active:true}
     ];
     const legacyCriterionMap={
       'Tiêu chuẩn đáp ứng':seed[0],
@@ -182,23 +185,20 @@
       const oldUnit=row.unitCode||row.unit||row.measurementUnit||row.unitOfMeasure||'';
       const unit=units().find(x=>x.code===oldUnit||x.name===oldUnit);
       const demoUnit={'Tỷ lệ đạt (%)':'PCT','Mức đáp ứng':'PCT','Chế độ (SA / NSA)':'SA_NSA','SA / NSA':'SA_NSA','Băng thông (MHz)':'MHZ','FDD / TDD':'FDD_TDD'}[oldUnit];
-      return {...row,criterion:row.criterion||row.indicator||row.name||'',unitCode:unit?.code||demoUnit||oldUnit,methodCode:found?.code||oldMethod||'',active:row.active!==false,updatedAt:row.updatedAt||'2026-12-01'};
+      const criterion=row.criterion||row.indicator||row.name||'',starter=seed.find(item=>item.criterion===criterion);
+      return {...row,criterion,description:row.description||starter?.description||'',unitCode:unit?.code||demoUnit||oldUnit,methodCode:found?.code||oldMethod||'',active:row.active!==false,updatedAt:row.updatedAt||'2026-12-01'};
     }
     function load(){
       try{
         const current=JSON.parse(localStorage.getItem(KEY));
         if(Array.isArray(current)){
-          let changed=false;
-          const rows=current.map(item=>{
-            const row=normalize(item);return row;
-          });
+          const rows=current.map(item=>normalize(item));
           if(localStorage.getItem(DATA_MIGRATION_KEY)!=='done'){
-            const rowsByName=new Map(seed.map(row=>[row.criterion,row]));
-            const migrated=rows.map(row=>{const replacement=legacyCriterionMap[row.criterion];if(!replacement)return row;rowsByName.delete(replacement.criterion);return {...row,...replacement,updatedAt:row.updatedAt||'2026-12-01'}});
+            const migrated=rows.map(row=>{const replacement=legacyCriterionMap[row.criterion];if(!replacement)return row;return {...row,...replacement,updatedAt:row.updatedAt||'2026-12-01'}});
             for(const row of seed)if(!migrated.some(item=>item.criterion===row.criterion))migrated.push({...row,updatedAt:'2026-12-01'});
             localStorage.setItem(DATA_MIGRATION_KEY,'done');store(migrated);return migrated;
           }
-          if(changed||JSON.stringify(rows)!==JSON.stringify(current))store(rows);
+          if(JSON.stringify(rows)!==JSON.stringify(current))store(rows);
           return rows;
         }
       }catch{}
@@ -211,14 +211,14 @@
     function icon(name){return name==='edit'?'<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m15 5 4 4M4 20l4-.8L19 8a2.8 2.8 0 0 0-4-4L4 15z"/></svg>':'<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h16M10 11v6m4-6v6M6 7l1 14h10l1-14M9 7V4h6v3"/></svg>'}
     function filtered(rows=load()){
       const q=document.getElementById('search').value.trim().toLowerCase(),criterion=document.getElementById('filterCriterion').value.trim().toLowerCase(),unitCode=document.getElementById('filterUnit').value,methodCode=document.getElementById('filterMethod').value,status=document.getElementById('filterStatus').value,from=document.getElementById('fromDate').value,to=document.getElementById('toDate').value;
-      return rows.filter(row=>{const unit=unitByCode(row.unitCode),method=methodByCode(row.methodCode),date=row.updatedAt||'';return(!q||`${row.criterion} ${unit?.name||''} ${unit?.code||''} ${method?.name||''} ${method?.code||''}`.toLowerCase().includes(q))&&(!criterion||row.criterion.toLowerCase().includes(criterion))&&(!unitCode||row.unitCode===unitCode)&&(!methodCode||row.methodCode===methodCode)&&(!status||(status==='active'?row.active!==false:row.active===false))&&(!from||date>=from)&&(!to||date<=to)});
+      return rows.filter(row=>{const unit=unitByCode(row.unitCode),method=methodByCode(row.methodCode);const date=row.updatedAt||'';return(!q||`${row.criterion} ${row.description||''} ${unit?.name||''} ${unit?.code||''} ${method?.name||''} ${method?.code||''}`.toLowerCase().includes(q))&&(!criterion||row.criterion.toLowerCase().includes(criterion))&&(!unitCode||row.unitCode===unitCode)&&(!methodCode||row.methodCode===methodCode)&&(!status||(status==='active'?row.active!==false:row.active===false))&&(!from||date>=from)&&(!to||date<=to)});
     }
     function render(){
       const all=load(),data=filtered(all),start=(page-1)*perPage;
       document.getElementById('rows').innerHTML=data.slice(start,start+perPage).map((row,index)=>{
         const i=all.indexOf(row),method=methodByCode(row.methodCode),unit=unitByCode(row.unitCode);
-        return `<tr><td class="center">${start+index+1}</td><td><div class="actions"><button class="button icon" title="Sửa" onclick="openForm(${i})">${icon('edit')}</button><button class="button icon danger" title="Xóa" onclick="askDelete(${i})">${icon('delete')}</button></div></td><td class="center"><label class="status-switch" title="${row.active?'Đang áp dụng':'Ngừng áp dụng'}"><input type="checkbox" ${row.active?'checked':''} onchange="askStatus(${i},this.checked)"><span class="slider"></span></label></td><td>${esc(row.criterion||'—')}</td><td>${esc(unit?.name||'—')}</td><td class="method-cell">${method?`<strong>${esc(method.name)}</strong><br><small>${esc(method.code)}</small>`:esc(row.methodCode||'—')}</td></tr>`;
-      }).join('')||'<tr><td colspan="6" class="empty">Không có dữ liệu phù hợp</td></tr>';
+        return `<tr><td class="center">${start+index+1}</td><td><div class="actions"><button class="button icon" title="Sửa" onclick="openForm(${i})">${icon('edit')}</button><button class="button icon danger" title="Xóa" onclick="askDelete(${i})">${icon('delete')}</button></div></td><td class="center"><label class="status-switch" title="${row.active?'Đang áp dụng':'Ngừng áp dụng'}"><input type="checkbox" ${row.active?'checked':''} onchange="askStatus(${i},this.checked)"><span class="slider"></span></label></td><td>${esc(row.criterion||'—')}</td><td class="description-cell">${esc(row.description||'—')}</td><td>${esc(unit?.name||'—')}</td><td class="method-cell">${method?`<strong>${esc(method.name)}</strong><br><small>${esc(method.code)}</small>`:esc(row.methodCode||'—')}</td></tr>`;
+      }).join('')||'<tr><td colspan="7" class="empty">Không có dữ liệu phù hợp</td></tr>';
       document.getElementById('totalRows').textContent=`Tổng số bản ghi: ${data.length}`;
       const pages=Math.max(1,Math.ceil(data.length/perPage));
       document.getElementById('pager').innerHTML=`<button onclick="go(1)" ${page===1?'disabled':''}>«</button><button onclick="go(${page-1})" ${page===1?'disabled':''}>‹</button><button class="active">${page}</button><button onclick="go(${page+1})" ${page>=pages?'disabled':''}>›</button><button onclick="go(${pages})" ${page>=pages?'disabled':''}>»</button>`;
@@ -242,15 +242,16 @@
     }
     function openForm(index=-1){
       editIndex=index;
-      const row=index<0?{criterion:'',unitCode:'',methodCode:''}:load()[index];
+      const row=index<0?{criterion:'',description:'',unitCode:'',methodCode:''}:load()[index];
       document.getElementById('formTitle').textContent=index<0?'Thêm chỉ tiêu kỹ thuật':'Chỉnh sửa chỉ tiêu kỹ thuật';
       document.getElementById('f_criterion').value=row.criterion||'';
+      document.getElementById('f_description').value=row.description||'';
       fillUnitOptions(row.unitCode||'');
       fillMethodOptions(row.methodCode||'');
       initial=fingerprint();
       document.getElementById('formOverlay').classList.add('show');
     }
-    function fingerprint(){return JSON.stringify([document.getElementById('f_criterion').value,document.getElementById('f_unit').value,document.getElementById('f_method').value])}
+    function fingerprint(){return JSON.stringify([document.getElementById('f_criterion').value,document.getElementById('f_description').value,document.getElementById('f_unit').value,document.getElementById('f_method').value])}
     function requestClose(){if(fingerprint()!==initial)confirmAction('Đóng biểu mẫu','Các thay đổi bạn vừa thực hiện sẽ không được lưu lại. Bạn có chắc muốn đóng popup này?','Đóng',()=>document.getElementById('formOverlay').classList.remove('show'),'Tiếp tục chỉnh sửa');else document.getElementById('formOverlay').classList.remove('show')}
     function overlayClick(event){if(event.target.id==='formOverlay')requestClose()}
     function askStatus(index,on){const row=load()[index];confirmAction(on?'Bật trạng thái':'Tắt trạng thái',`Bạn có chắc muốn ${on?'bật':'tắt'} trạng thái chỉ tiêu kỹ thuật: ${row.criterion} không?`,on?'Bật':'Tắt',()=>{const rows=load();rows[index].active=on;rows[index].updatedAt=new Date().toISOString().slice(0,10);store(rows);render()},'Hủy')}
@@ -263,10 +264,10 @@
     function cancelConfirm(){closeConfirm()}
     function closeConfirm(){document.getElementById('confirmOverlay').classList.remove('show');pending=null;render()}
     function save(){
-      const criterion=document.getElementById('f_criterion').value.trim(),unitCode=document.getElementById('f_unit').value,methodCode=document.getElementById('f_method').value;
+      const criterion=document.getElementById('f_criterion').value.trim(),description=document.getElementById('f_description').value.trim(),unitCode=document.getElementById('f_unit').value,methodCode=document.getElementById('f_method').value;
       if(!criterion||!unitCode||!methodCode){alert('Vui lòng nhập tiêu chí kỹ thuật, chọn đơn vị tính và phương pháp đánh giá.');return}
       const rows=load(),previous=editIndex<0?{}:rows[editIndex];
-      const row={...previous,criterion,unitCode,methodCode,active:previous.active!==false,updatedAt:new Date().toISOString().slice(0,10)};
+      const row={...previous,criterion,description,unitCode,methodCode,active:previous.active!==false,updatedAt:new Date().toISOString().slice(0,10)};
       if(editIndex<0)rows.unshift(row);else rows[editIndex]=row;
       store(rows);document.getElementById('formOverlay').classList.remove('show');page=1;render();
     }
