@@ -6,6 +6,24 @@
   <title>Quản lý chỉ tiêu kỹ thuật · KHCN</title>
   <link rel="stylesheet" href="common-catalog.css">
   <script src="common-evaluation-methods.js"></script>
+  <style>
+    .technical-table{table-layout:fixed;min-width:920px}
+    .technical-table col:nth-child(1){width:5%}
+    .technical-table col:nth-child(2){width:9%}
+    .technical-table col:nth-child(3){width:8%}
+    .technical-table col:nth-child(4){width:21%}
+    .technical-table col:nth-child(5){width:20%}
+    .technical-table col:nth-child(6){width:37%}
+    .technical-table th:nth-child(2),.technical-table td:nth-child(2){padding-left:8px;padding-right:8px}
+    .technical-table td:nth-child(2) .actions{justify-content:center;gap:4px}
+    .technical-table th:nth-child(3),.technical-table td:nth-child(3){padding-left:6px;padding-right:6px}
+    .method-cell{overflow-wrap:anywhere;line-height:1.35}
+    .method-cell small{color:var(--muted)}
+    .technical-pager{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:14px 4px;color:var(--muted);font-size:12px}
+    .technical-pager-left,.technical-pager-right{display:flex;align-items:center;gap:12px}
+    .technical-pager select{height:36px;padding:0 12px;border:1px solid #cfd5dd;border-radius:9px;background:#fff;color:#475467}
+    @media(max-width:700px){.technical-pager{align-items:flex-start;flex-direction:column}.technical-pager-right{width:100%;justify-content:space-between;flex-wrap:wrap}}
+  </style>
 </head>
 <body>
   <div class="shell">
@@ -38,7 +56,8 @@
           <input class="search" id="search" placeholder="Tìm theo tiêu chí, đơn vị đo, phương pháp đánh giá..." oninput="page=1;render()">
         </div>
         <div class="tablewrap">
-          <table>
+          <table class="technical-table">
+            <colgroup><col><col><col><col><col><col></colgroup>
             <thead><tr>
               <th class="center">STT</th><th>Thao tác</th><th class="center">Trạng thái</th>
               <th>Tiêu chí</th><th>Đơn vị đo</th><th>Phương pháp đánh giá</th>
@@ -46,7 +65,10 @@
             <tbody id="rows"></tbody>
           </table>
         </div>
-        <div class="pager"><span id="totalRows"></span><div class="pager-controls" id="pager"></div></div>
+        <div class="technical-pager">
+          <label class="technical-pager-left">Hiển thị bản ghi/trang: <select id="perPage" onchange="perPage=Number(this.value);page=1;render()"><option>10</option><option>20</option><option>50</option></select></label>
+          <div class="technical-pager-right"><span id="totalRows"></span><div class="pager-controls" id="pager"></div></div>
+        </div>
       </section>
     </main>
   </div>
@@ -58,7 +80,7 @@
         <div class="formgrid">
           <div class="field"><label for="f_criterion">Tiêu chí <em>*</em></label><input id="f_criterion" placeholder="Nhập tiêu chí kỹ thuật"></div>
           <div class="field"><label for="f_unit">Đơn vị đo <em>*</em></label><input id="f_unit" placeholder="VD: lần, dB, Mbps"></div>
-          <div class="field"><label for="f_method">Phương pháp đánh giá <em>*</em></label><select id="f_method"></select></div>
+          <div class="field full"><label for="f_method">Phương pháp đánh giá <em>*</em></label><select id="f_method"></select></div>
         </div>
       </div>
       <footer class="dialog-foot"><button class="button" onclick="requestClose()">Hủy</button><button class="button primary" onclick="save()">Lưu thông tin</button></footer>
@@ -138,7 +160,7 @@
       const all=load(),data=filtered(all),start=(page-1)*perPage;
       document.getElementById('rows').innerHTML=data.slice(start,start+perPage).map((row,index)=>{
         const i=all.indexOf(row),method=methodByCode(row.methodCode);
-        return `<tr><td class="center">${start+index+1}</td><td><div class="actions"><button class="button icon" title="Sửa" onclick="openForm(${i})">${icon('edit')}</button><button class="button icon danger" title="Xóa" onclick="askDelete(${i})">${icon('delete')}</button></div></td><td class="center"><label class="status-switch" title="${row.active?'Đang áp dụng':'Ngừng áp dụng'}"><input type="checkbox" ${row.active?'checked':''} onchange="askStatus(${i},this.checked)"><span class="slider"></span></label></td><td>${esc(row.criterion||'—')}</td><td>${esc(row.unit||'—')}</td><td>${method?`<b>${esc(method.code)}</b><br><small>${esc(method.name)}</small>`:esc(row.methodCode||'—')}</td></tr>`;
+        return `<tr><td class="center">${start+index+1}</td><td><div class="actions"><button class="button icon" title="Sửa" onclick="openForm(${i})">${icon('edit')}</button><button class="button icon danger" title="Xóa" onclick="askDelete(${i})">${icon('delete')}</button></div></td><td class="center"><label class="status-switch" title="${row.active?'Đang áp dụng':'Ngừng áp dụng'}"><input type="checkbox" ${row.active?'checked':''} onchange="askStatus(${i},this.checked)"><span class="slider"></span></label></td><td>${esc(row.criterion||'—')}</td><td>${esc(row.unit||'—')}</td><td class="method-cell">${method?`<b>${esc(method.code)}</b><br><small>${esc(method.name)}</small>`:esc(row.methodCode||'—')}</td></tr>`;
       }).join('')||'<tr><td colspan="6" class="empty">Không có dữ liệu phù hợp</td></tr>';
       document.getElementById('totalRows').textContent=`Tổng số bản ghi: ${data.length}`;
       const pages=Math.max(1,Math.ceil(data.length/perPage));
