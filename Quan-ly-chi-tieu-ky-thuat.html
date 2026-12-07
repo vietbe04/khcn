@@ -35,9 +35,9 @@
     .advanced-grid .field{display:flex;flex-direction:column;gap:7px}
     .advanced-grid label{font-weight:700;font-size:13px}
     .advanced-grid input,.advanced-grid select{height:38px;border:1px solid #cfd5dd;border-radius:9px;padding:0 10px;color:#475467;background:#fff}
-    .date-range{grid-column:1/-1}.date-range>div{display:flex;align-items:center;gap:12px}.date-range input{width:min(230px,42vw)}
+    .date-range{grid-column:2/4}.date-range>div{display:flex;align-items:center;gap:12px}.date-range input{width:min(230px,42vw)}
     .advanced-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:14px}
-    @media(max-width:850px){.advanced-grid{grid-template-columns:1fr 1fr}}
+    @media(max-width:850px){.advanced-grid{grid-template-columns:1fr 1fr}.date-range{grid-column:1/-1}}
     @media(max-width:600px){.advanced-grid{grid-template-columns:1fr}.date-range{grid-column:auto}.searchrow{flex-wrap:wrap}}
     @media(max-width:700px){.technical-pager{align-items:flex-start;flex-direction:column}.technical-pager-right{width:100%;justify-content:space-between;flex-wrap:wrap}}
   </style>
