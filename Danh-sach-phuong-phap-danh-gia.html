@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Danh sách phương pháp đánh giá · KHCN</title>
+  <link rel="stylesheet" href="common-catalog.css">
+  <script src="common-evaluation-methods.js"></script>
+</head>
+<body>
+  <div class="shell">
+    <aside class="side">
+      <div class="logo">viettel<small>high tech</small></div>
+      <div class="nav-label">DANH MỤC DÙNG CHUNG</div>
+      <a class="nav" href="Danh-muc-dung-chung.html"><span class="ico">▦</span>Tổng quan</a>
+      <a class="nav" href="Quan-ly-cong-viec-chung.html"><span class="ico">☷</span>Quản lý công việc chung</a>
+      <a class="nav" href="Quan-ly-chi-tieu-ky-thuat.html"><span class="ico">▱</span>Quản lý chỉ tiêu kỹ thuật</a>
+      <a class="nav active" href="Danh-sach-phuong-phap-danh-gia.html"><span class="ico">☑</span>Danh sách phương pháp đánh giá</a>
+      <div class="side-bottom">
+        <a class="modules-link" href="index.html#khcn">▦ &nbsp; Danh sách phân hệ</a>
+        <div class="user"><div class="avatar">V</div><div class="username">Dương Quốc Việt<small>vietdq</small></div></div>
+      </div>
+    </aside>
+    <main class="main">
+      <header class="hero"><a class="crumb" href="index.html#khcn">‹ &nbsp; Quản trị KHCN</a><h1>Danh sách phương pháp đánh giá</h1></header>
+      <section class="content">
+        <div class="pagehead">
+          <div><h2 class="section-title">Danh sách phương pháp đánh giá</h2><p class="sub">Danh mục phương pháp dùng chung cho quản lý chỉ tiêu kỹ thuật.</p></div>
+          <button class="button primary" onclick="openForm()">＋ Thêm mới</button>
+        </div>
+        <div class="searchrow"><input class="search" id="search" placeholder="Tìm theo mã hoặc tên phương pháp đánh giá" oninput="page=1;render()"><button class="button" onclick="toggleAdvanced()" id="advancedButton">Tìm kiếm nâng cao</button></div>
+        <div id="advanced" style="display:none;border:1px solid var(--line);border-radius:11px;padding:16px;margin-bottom:14px">
+          <strong>Tìm kiếm nâng cao</strong>
+          <div class="formgrid" style="margin-top:14px">
+            <div class="field"><label for="filterCode">Mã phương pháp đánh giá</label><input id="filterCode" placeholder="Nhập mã phương pháp đánh giá" oninput="page=1;render()"></div>
+            <div class="field"><label for="filterName">Tên phương pháp đánh giá</label><input id="filterName" placeholder="Nhập tên phương pháp đánh giá" oninput="page=1;render()"></div>
+            <div class="field"><label for="filterStatus">Trạng thái</label><select id="filterStatus" onchange="page=1;render()"><option value="">Chọn trạng thái</option><option value="active">Đang áp dụng</option><option value="inactive">Ngừng áp dụng</option></select></div>
+            <div class="field" style="align-self:end"><button class="button" onclick="clearFilters()">Làm mới</button></div>
+          </div>
+        </div>
+        <div class="tablewrap"><table>
+          <thead><tr><th class="center">STT</th><th>Thao tác</th><th class="center">Trạng thái</th><th>Mã phương pháp đánh giá</th><th>Tên phương pháp đánh giá</th><th>Mô tả</th></tr></thead>
+          <tbody id="rows"></tbody>
+        </table></div>
+        <div class="pager"><label>Hiển thị bản ghi/trang: <select id="perPage" onchange="perPage=Number(this.value);page=1;render()"><option>10</option><option>20</option><option>50</option></select></label><span id="totalRows"></span><div class="pager-controls" id="pager"></div></div>
+      </section>
+    </main>
+  </div>
+
+  <div class="overlay" id="formOverlay" onclick="overlayClick(event)"><section class="dialog">
+    <header class="dialog-head"><h2 id="formTitle">Thêm mới phương pháp đánh giá</h2><button class="xbtn" aria-label="Đóng" onclick="requestClose()">×</button></header>
+    <div class="dialog-body"><div class="formgrid">
+      <div class="field"><label for="f_code">Mã phương pháp đánh giá <em>*</em></label><input id="f_code" placeholder="Nhập mã phương pháp đánh giá"></div>
+      <div class="field"><label for="f_name">Tên phương pháp đánh giá <em>*</em></label><input id="f_name" placeholder="Nhập tên phương pháp đánh giá"></div>
+      <div class="field full"><label for="f_description">Mô tả</label><textarea id="f_description" placeholder="Nhập mô tả phương pháp đánh giá"></textarea></div>
+    </div></div>
+    <footer class="dialog-foot"><button class="button" onclick="requestClose()">Hủy</button><button class="button primary" onclick="save()">Lưu</button></footer>
+  </section></div>
+
+  <div class="overlay" id="confirmOverlay"><section class="dialog small">
+    <header class="dialog-head"><h2 id="confirmTitle">Xác nhận</h2><button class="xbtn" onclick="closeConfirm()">×</button></header>
+    <div class="dialog-body"><div class="confirm-icon">!</div><p id="confirmText"></p></div>
+    <footer class="dialog-foot"><button class="button" id="confirmNo" onclick="cancelConfirm()">Không</button><button class="button primary" id="confirmYes">Có</button></footer>
+  </section></div>
+  <script>
+    const KEY='khcn_common_evaluation_methods';
+    let page=1,perPage=10,editIndex=-1,initial='',pending=null;
+    function load(){
+      try{const saved=JSON.parse(localStorage.getItem(KEY));if(Array.isArray(saved))return saved}catch{}
+      const seeded=(window.KHCN_EVALUATION_METHODS||[]).map(row=>({...row,description:row.description||''}));
+      localStorage.setItem(KEY,JSON.stringify(seeded));return seeded;
+    }
+    function store(rows){localStorage.setItem(KEY,JSON.stringify(rows))}
+    function esc(value){return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+    function icon(name){return name==='edit'?'<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m15 5 4 4M4 20l4-.8L19 8a2.8 2.8 0 0 0-4-4L4 15z"/></svg>':'<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h16M10 11v6m4-6v6M6 7l1 14h10l1-14M9 7V4h6v3"/></svg>'}
+    function filtered(rows){
+      const q=document.getElementById('search').value.trim().toLowerCase(),code=document.getElementById('filterCode').value.trim().toLowerCase(),name=document.getElementById('filterName').value.trim().toLowerCase(),status=document.getElementById('filterStatus').value;
+      return rows.filter(row=>(!q||`${row.code} ${row.name}`.toLowerCase().includes(q))&&(!code||row.code.toLowerCase().includes(code))&&(!name||row.name.toLowerCase().includes(name))&&(!status||(status==='active'?row.active!==false:row.active===false)));
+    }
+    function render(){
+      const rows=load(),data=filtered(rows),start=(page-1)*perPage;
+      document.getElementById('rows').innerHTML=data.slice(start,start+perPage).map((row,index)=>{const i=rows.indexOf(row);return `<tr><td class="center">${start+index+1}</td><td><div class="actions"><button class="button icon" title="Sửa" onclick="openForm(${i})">${icon('edit')}</button><button class="button icon danger" title="Xóa" onclick="askDelete(${i})">${icon('delete')}</button></div></td><td class="center"><label class="status-switch" title="${row.active===false?'Ngừng áp dụng':'Đang áp dụng'}"><input type="checkbox" ${row.active===false?'':'checked'} onchange="askStatus(${i},this.checked)"><span class="slider"></span></label></td><td style="color:var(--red)">${esc(row.code)}</td><td>${esc(row.name)}</td><td>${esc(row.description||'—')}</td></tr>`}).join('')||'<tr><td colspan="6" class="empty">Không có dữ liệu phù hợp</td></tr>';
+      const pages=Math.max(1,Math.ceil(data.length/perPage));document.getElementById('totalRows').textContent=`Tổng số bản ghi: ${data.length}`;
+      document.getElementById('pager').innerHTML=`<button onclick="go(1)" ${page===1?'disabled':''}>«</button><button onclick="go(${page-1})" ${page===1?'disabled':''}>‹</button><button class="active">${page}</button><button onclick="go(${page+1})" ${page>=pages?'disabled':''}>›</button><button onclick="go(${pages})" ${page>=pages?'disabled':''}>»</button>`;
+    }
+    function go(value){page=Math.max(1,value);render()}
+    function toggleAdvanced(){const el=document.getElementById('advanced'),show=el.style.display==='none';el.style.display=show?'block':'none';document.getElementById('advancedButton').textContent=show?'Ẩn tìm kiếm nâng cao':'Tìm kiếm nâng cao'}
+    function clearFilters(){['search','filterCode','filterName','filterStatus'].forEach(id=>document.getElementById(id).value='');page=1;render()}
+    function openForm(index=-1){editIndex=index;const row=index<0?{code:'',name:'',description:''}:load()[index];document.getElementById('formTitle').textContent=index<0?'Thêm mới phương pháp đánh giá':'Chỉnh sửa phương pháp đánh giá';document.getElementById('f_code').value=row.code||'';document.getElementById('f_name').value=row.name||'';document.getElementById('f_description').value=row.description||'';initial=fingerprint();document.getElementById('formOverlay').classList.add('show')}
+    function fingerprint(){return JSON.stringify(['f_code','f_name','f_description'].map(id=>document.getElementById(id).value))}
+    function requestClose(){if(fingerprint()!==initial)confirmAction('Đóng biểu mẫu','Bạn có chắc muốn đóng popup này? Các thay đổi bạn vừa thực hiện sẽ không được lưu lại.','Đóng',()=>document.getElementById('formOverlay').classList.remove('show'),'Tiếp tục chỉnh sửa');else document.getElementById('formOverlay').classList.remove('show')}
+    function overlayClick(event){if(event.target.id==='formOverlay')requestClose()}
+    function save(){
+      const code=document.getElementById('f_code').value.trim(),name=document.getElementById('f_name').value.trim(),description=document.getElementById('f_description').value.trim();
+      if(!code||!name){alert('Vui lòng nhập mã và tên phương pháp đánh giá.');return}
+      const rows=load(),duplicate=rows.some((row,index)=>row.code.toLowerCase()===code.toLowerCase()&&index!==editIndex);if(duplicate){alert('Mã phương pháp đánh giá đã tồn tại.');return}
+      const previous=editIndex<0?{}:rows[editIndex],row={...previous,code,name,description,active:previous.active!==false};if(editIndex<0)rows.unshift(row);else rows[editIndex]=row;store(rows);document.getElementById('formOverlay').classList.remove('show');page=1;render();
+    }
+    function askStatus(index,on){const row=load()[index];confirmAction(on?'Kích hoạt':'Dừng hoạt động',`Bạn có chắc muốn ${on?'kích hoạt':'dừng hoạt động'} phương pháp đánh giá: ${row.name} không?`,'Có',()=>{const rows=load();rows[index].active=on;store(rows);render()})}
+    function askDelete(index){const row=load()[index];confirmAction('Xác nhận xóa',`Bạn có chắc muốn xóa phương pháp đánh giá: ${row.name} không?`,'Xóa',()=>{const rows=load();rows.splice(index,1);store(rows);render()},'Hủy',true)}
+    function confirmAction(title,text,yes,callback,no='Không',danger=false){pending=callback;document.getElementById('confirmTitle').textContent=title;document.getElementById('confirmText').textContent=text;const button=document.getElementById('confirmYes');button.textContent=yes;button.className='button primary'+(danger?' danger':'');button.onclick=()=>{const action=pending;closeConfirm();action?.()};document.getElementById('confirmNo').textContent=no;document.getElementById('confirmOverlay').classList.add('show')}
+    function cancelConfirm(){closeConfirm()}
+    function closeConfirm(){document.getElementById('confirmOverlay').classList.remove('show');pending=null;render()}
+    render();
+  </script>
+  <script src="annotation.js"></script>
+</body>
+</html>

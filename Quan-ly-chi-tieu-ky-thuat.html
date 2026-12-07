@@ -14,7 +14,7 @@
       <div class="nav-label">DANH MỤC DÙNG CHUNG</div>
       <a class="nav" href="Danh-muc-dung-chung.html"><span class="ico">▦</span>Tổng quan</a>
       <a class="nav" href="Quan-ly-cong-viec-chung.html"><span class="ico">☷</span>Quản lý công việc chung</a>
-      <a class="nav active" href="Quan-ly-chi-tieu-ky-thuat.html"><span class="ico">▱</span>Quản lý chỉ tiêu kỹ thuật</a>
+      <a class="nav active" href="Quan-ly-chi-tieu-ky-thuat.html"><span class="ico">▱</span>Quản lý chỉ tiêu kỹ thuật</a><a class="nav" href="Danh-sach-phuong-phap-danh-gia.html"><span class="ico">&#9745;</span>Danh sách phương pháp đánh giá</a>
       <div class="side-bottom">
         <a class="modules-link" href="index.html#khcn">▦ &nbsp; Danh sách phân hệ</a>
         <div class="user"><div class="avatar">V</div><div class="username">Dương Quốc Việt<small>vietdq</small></div></div>
@@ -35,7 +35,7 @@
           <button class="button primary" onclick="openForm()">＋ Thêm chỉ tiêu</button>
         </div>
         <div class="searchrow">
-          <input class="search" id="search" placeholder="Tìm theo đơn vị đo, phương pháp đánh giá..." oninput="page=1;render()">
+          <input class="search" id="search" placeholder="Tìm theo tiêu chí, đơn vị đo, phương pháp đánh giá..." oninput="page=1;render()">
         </div>
         <div class="tablewrap">
           <table>
@@ -92,7 +92,7 @@
       const source=window.KHCN_EVALUATION_METHODS||[];
       let saved;
       try{saved=JSON.parse(localStorage.getItem(METHOD_KEY))}catch{}
-      return Array.isArray(saved)&&saved.length?saved:source;
+      return Array.isArray(saved)?saved:source;
     }
     function activeMethods(){return methods().filter(x=>x.active!==false)}
     function methodByCode(code){return methods().find(x=>x.code===code)}
