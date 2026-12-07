@@ -76,23 +76,30 @@
   <script>
     const KEY='khcn_technical_criteria';
     const METHOD_KEY='khcn_common_evaluation_methods';
+    const METHOD_MIGRATION_KEY='khcn_eval_methods_technical_demo_v2';
     let page=1,perPage=10,editIndex=-1,initial='',pending=null;
     const seed=[
-      {criterion:'Tiêu chuẩn đáp ứng',unit:'Mức đáp ứng',methodCode:'AUTO_A05_DG',active:true},
-      {criterion:'Chế độ hoạt động',unit:'SA / NSA',methodCode:'AUTO_A05_DG',active:true},
-      {criterion:'Công nghệ, duplex',unit:'FDD / TDD',methodCode:'AUTO_A05_DG',active:true}
+      {criterion:'Tiêu chuẩn đáp ứng',unit:'Tỷ lệ đạt (%)',methodCode:'PP_DOI_CHIEU',active:true},
+      {criterion:'Chế độ hoạt động',unit:'Chế độ (SA / NSA)',methodCode:'PP_KIEM_THU_LAB',active:true},
+      {criterion:'Công nghệ, duplex',unit:'Băng thông (MHz)',methodCode:'PP_DO_KIEM_RF',active:true}
     ];
     const demoValues={
-      'Tiêu chuẩn đáp ứng':{unit:'Mức đáp ứng',methodCode:'AUTO_A05_DG'},
-      'Chế độ hoạt động':{unit:'SA / NSA',methodCode:'AUTO_A05_DG'},
-      'Công nghệ, duplex':{unit:'FDD / TDD',methodCode:'AUTO_A05_DG'}
+      'Tiêu chuẩn đáp ứng':{unit:'Tỷ lệ đạt (%)',methodCode:'PP_DOI_CHIEU'},
+      'Chế độ hoạt động':{unit:'Chế độ (SA / NSA)',methodCode:'PP_KIEM_THU_LAB'},
+      'Công nghệ, duplex':{unit:'Băng thông (MHz)',methodCode:'PP_DO_KIEM_RF'}
     };
 
     function methods(){
       const source=window.KHCN_EVALUATION_METHODS||[];
       let saved;
       try{saved=JSON.parse(localStorage.getItem(METHOD_KEY))}catch{}
-      return Array.isArray(saved)?saved:source;
+      if(!Array.isArray(saved))return source;
+      if(localStorage.getItem(METHOD_MIGRATION_KEY)!=='done'){
+        const codes=new Set(['PP_DOI_CHIEU','PP_KIEM_THU_LAB','PP_DO_KIEM_RF']);
+        source.filter(row=>codes.has(row.code)&&!saved.some(item=>item.code===row.code)).forEach(row=>saved.push(row));
+        localStorage.setItem(METHOD_KEY,JSON.stringify(saved));localStorage.setItem(METHOD_MIGRATION_KEY,'done');
+      }
+      return saved;
     }
     function activeMethods(){return methods().filter(x=>x.active!==false)}
     function methodByCode(code){return methods().find(x=>x.code===code)}
@@ -109,8 +116,9 @@
           const rows=current.map(item=>{
             const row=normalize(item),sample=demoValues[row.criterion];
             if(sample){
-              if(!row.unit){row.unit=sample.unit;changed=true}
-              if(!row.methodCode){row.methodCode=sample.methodCode;changed=true}
+              const previousDemoUnits=['Mức đáp ứng','SA / NSA','FDD / TDD'];
+              if(!row.unit||previousDemoUnits.includes(row.unit)){row.unit=sample.unit;changed=true}
+              if(!row.methodCode||row.methodCode==='AUTO_A05_DG'){row.methodCode=sample.methodCode;changed=true}
             }
             return row;
           });

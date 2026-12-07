@@ -64,11 +64,19 @@
   </section></div>
   <script>
     const KEY='khcn_common_evaluation_methods';
+    const DEMO_MIGRATION_KEY='khcn_eval_methods_technical_demo_v2';
     let page=1,perPage=10,editIndex=-1,initial='',pending=null;
     function load(){
-      try{const saved=JSON.parse(localStorage.getItem(KEY));if(Array.isArray(saved))return saved}catch{}
-      const seeded=(window.KHCN_EVALUATION_METHODS||[]).map(row=>({...row,description:row.description||''}));
-      localStorage.setItem(KEY,JSON.stringify(seeded));return seeded;
+      let saved;
+      try{saved=JSON.parse(localStorage.getItem(KEY))}catch{}
+      const defaults=(window.KHCN_EVALUATION_METHODS||[]).map(row=>({...row,description:row.description||''}));
+      if(!Array.isArray(saved)){localStorage.setItem(KEY,JSON.stringify(defaults));return defaults}
+      if(localStorage.getItem(DEMO_MIGRATION_KEY)!=='done'){
+        const demoCodes=new Set(['PP_DOI_CHIEU','PP_KIEM_THU_LAB','PP_DO_KIEM_RF']);
+        defaults.filter(row=>demoCodes.has(row.code)&&!saved.some(item=>item.code===row.code)).forEach(row=>saved.push(row));
+        localStorage.setItem(KEY,JSON.stringify(saved));localStorage.setItem(DEMO_MIGRATION_KEY,'done');
+      }
+      return saved;
     }
     function store(rows){localStorage.setItem(KEY,JSON.stringify(rows))}
     function esc(value){return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
