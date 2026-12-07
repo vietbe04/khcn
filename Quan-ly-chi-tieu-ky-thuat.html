@@ -13,9 +13,9 @@
     .technical-table col:nth-child(2){width:8%}
     .technical-table col:nth-child(3){width:7%}
     .technical-table col:nth-child(4){width:17%}
-    .technical-table col:nth-child(5){width:26%}
-    .technical-table col:nth-child(6){width:15%}
-    .technical-table col:nth-child(7){width:23%}
+    .technical-table col:nth-child(5){width:15%}
+    .technical-table col:nth-child(6){width:23%}
+    .technical-table col:nth-child(7){width:26%}
     .technical-table th:nth-child(2),.technical-table td:nth-child(2){padding-left:8px;padding-right:8px}
     .technical-table td:nth-child(2) .actions{justify-content:center;gap:4px}
     .technical-table th:nth-child(3),.technical-table td:nth-child(3){padding-left:6px;padding-right:6px}
@@ -91,7 +91,7 @@
             <colgroup><col><col><col><col><col><col></colgroup>
             <thead><tr>
               <th class="center">STT</th><th>Thao tác</th><th class="center">Trạng thái</th>
-              <th>Tiêu chí kỹ thuật</th><th>Mô tả</th><th>Đơn vị tính</th><th>Phương pháp đánh giá</th>
+              <th>Tiêu chí kỹ thuật</th><th>Đơn vị tính</th><th>Phương pháp đánh giá</th><th>Mô tả</th>
             </tr></thead>
             <tbody id="rows"></tbody>
           </table>
@@ -111,8 +111,8 @@
         <div class="formgrid">
           <div class="field"><label for="f_criterion">Tiêu chí kỹ thuật <em>*</em></label><input id="f_criterion" placeholder="Nhập tiêu chí kỹ thuật"></div>
           <div class="field"><label for="f_unit">Đơn vị tính <em>*</em></label><select id="f_unit"></select></div>
-          <div class="field full"><label for="f_description">Mô tả</label><textarea id="f_description" placeholder="Mô tả yêu cầu, điều kiện đo hoặc cách hiểu chỉ tiêu"></textarea></div>
           <div class="field full"><label for="f_method">Phương pháp đánh giá <em>*</em></label><select id="f_method"></select></div>
+          <div class="field full"><label for="f_description">Mô tả</label><textarea id="f_description" placeholder="Mô tả yêu cầu, điều kiện đo hoặc cách hiểu chỉ tiêu"></textarea></div>
         </div>
       </div>
       <footer class="dialog-foot"><button class="button" onclick="requestClose()">Hủy</button><button class="button primary" onclick="save()">Lưu thông tin</button></footer>
@@ -217,7 +217,7 @@
       const all=load(),data=filtered(all),start=(page-1)*perPage;
       document.getElementById('rows').innerHTML=data.slice(start,start+perPage).map((row,index)=>{
         const i=all.indexOf(row),method=methodByCode(row.methodCode),unit=unitByCode(row.unitCode);
-        return `<tr><td class="center">${start+index+1}</td><td><div class="actions"><button class="button icon" title="Sửa" onclick="openForm(${i})">${icon('edit')}</button><button class="button icon danger" title="Xóa" onclick="askDelete(${i})">${icon('delete')}</button></div></td><td class="center"><label class="status-switch" title="${row.active?'Đang áp dụng':'Ngừng áp dụng'}"><input type="checkbox" ${row.active?'checked':''} onchange="askStatus(${i},this.checked)"><span class="slider"></span></label></td><td>${esc(row.criterion||'—')}</td><td class="description-cell">${esc(row.description||'—')}</td><td>${esc(unit?.name||'—')}</td><td class="method-cell">${method?`<strong>${esc(method.name)}</strong><br><small>${esc(method.code)}</small>`:esc(row.methodCode||'—')}</td></tr>`;
+        return `<tr><td class="center">${start+index+1}</td><td><div class="actions"><button class="button icon" title="Sửa" onclick="openForm(${i})">${icon('edit')}</button><button class="button icon danger" title="Xóa" onclick="askDelete(${i})">${icon('delete')}</button></div></td><td class="center"><label class="status-switch" title="${row.active?'Đang áp dụng':'Ngừng áp dụng'}"><input type="checkbox" ${row.active?'checked':''} onchange="askStatus(${i},this.checked)"><span class="slider"></span></label></td><td>${esc(row.criterion||'—')}</td><td>${esc(unit?.name||'—')}</td><td class="method-cell">${method?`<strong>${esc(method.name)}</strong><br><small>${esc(method.code)}</small>`:esc(row.methodCode||'—')}</td><td class="description-cell">${esc(row.description||'—')}</td></tr>`;
       }).join('')||'<tr><td colspan="7" class="empty">Không có dữ liệu phù hợp</td></tr>';
       document.getElementById('totalRows').textContent=`Tổng số bản ghi: ${data.length}`;
       const pages=Math.max(1,Math.ceil(data.length/perPage));
